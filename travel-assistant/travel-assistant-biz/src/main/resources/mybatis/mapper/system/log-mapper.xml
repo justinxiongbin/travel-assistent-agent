@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.system.LogDAO">
+
+<sql id="queryWhereSql">
+		<if test="id != null">
+			and id = #{id}
+		</if>
+		<if test="keywords !=null and keywords!=''">
+			and (
+            content LIKE concat('%',#{keywords},'%')
+            OR
+            ip LIKE concat('%',#{keywords},'%')
+            OR
+            create_by in (select id from sys_user where nickname LIKE concat('%',#{keywords},'%'))
+            )
+		</if>
+		<if test="module != null and module != ''">
+			and module = #{module}
+		</if>
+		<if test="requestMethod != null and requestMethod != ''">
+			and request_method = #{requestMethod}
+		</if>
+		<if test="requestParams != null and requestParams != ''">
+			and request_params = #{requestParams}
+		</if>
+		<if test="responseContent != null and responseContent != ''">
+			and response_content = #{responseContent}
+		</if>
+		<if test="content != null and content != ''">
+			and content = #{content}
+		</if>
+		<if test="requestUri != null and requestUri != ''">
+			and request_uri = #{requestUri}
+		</if>
+		<if test="method != null and method != ''">
+			and method = #{method}
+		</if>
+		<if test="ip != null and ip != ''">
+			and ip = #{ip}
+		</if>
+		<if test="province != null and province != ''">
+			and province = #{province}
+		</if>
+		<if test="city != null and city != ''">
+			and city = #{city}
+		</if>
+		<if test="executionTime != null">
+			and execution_time = #{executionTime}
+		</if>
+		<if test="browser != null and browser != ''">
+			and browser = #{browser}
+		</if>
+		<if test="browserVersion != null and browserVersion != ''">
+			and browser_version = #{browserVersion}
+		</if>
+		<if test="os != null and os != ''">
+			and os = #{os}
+		</if>
+		<if test="idList != null and idList.size() > 0">
+             and id in
+             <foreach collection="idList" open="(" close=")"
+                    separator="," item="item">
+               #{item}
+             </foreach>
+        </if>
+		<choose>
+			<when test="startDate != null">
+				AND create_at &gt;= #{startDate}
+			</when>
+			<otherwise>
+				AND create_at &gt;= CURDATE()
+			</otherwise>
+		</choose>
+		<choose>
+			<when test="endDate != null">
+				AND create_at &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+			</when>
+			<otherwise>
+				AND create_at &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+			</otherwise>
+		</choose>
+	</sql>
+
+	<sql id="queryOrderBySql">
+		<if test="orderByFields != null">
+			order by ${orderByFields}
+		</if>
+	</sql>
+
+	<select id="queryList" parameterType="LogQuery" resultType="LogDO">
+		select * from sys_log
+		<where>
+			<include refid="queryWhereSql" />
+		</where>
+		<include refid="queryOrderBySql"></include>
+	</select>
+
+	<select id="queryCount" parameterType="LogQuery" resultType="java.lang.Integer">
+		select count(*) from sys_log
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+	</select>
+
+	<select id="queryForPage" parameterType="LogQuery" resultType="LogDO">
+		select * from sys_log
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+		<include refid="queryOrderBySql"></include>
+		limit #{startRow}, #{pageSize}
+	</select>
+    
+    <insert id="insert" parameterType="LogDO" keyProperty="id">
+    	insert into sys_log(module, request_method, request_params, response_content, content, request_uri, method, ip, province, city, execution_time, browser, browser_version, os, create_by, create_at)
+    	values(#{module}, #{requestMethod}, #{requestParams}, #{responseContent}, #{content}, #{requestUri}, #{method}, #{ip}, #{province}, #{city}, #{executionTime}, #{browser}, #{browserVersion}, #{os}, #{createBy}, now())
+	</insert>
+    
+    <update id="updateById" parameterType="LogDO">
+        update sys_log
+        <set>
+			<if test="module != null and module != ''">
+				module = #{module},
+			</if>
+			<if test="requestMethod != null and requestMethod != ''">
+				request_method = #{requestMethod},
+			</if>
+			<if test="requestParams != null and requestParams != ''">
+				request_params = #{requestParams},
+			</if>
+			<if test="responseContent != null and responseContent != ''">
+				response_content = #{responseContent},
+			</if>
+			<if test="content != null and content != ''">
+				content = #{content},
+			</if>
+			<if test="requestUri != null and requestUri != ''">
+				request_uri = #{requestUri},
+			</if>
+			<if test="method != null and method != ''">
+				method = #{method},
+			</if>
+			<if test="ip != null and ip != ''">
+				ip = #{ip},
+			</if>
+			<if test="province != null and province != ''">
+				province = #{province},
+			</if>
+			<if test="city != null and city != ''">
+				city = #{city},
+			</if>
+			<if test="executionTime != null">
+				execution_time = #{executionTime},
+			</if>
+			<if test="browser != null and browser != ''">
+				browser = #{browser},
+			</if>
+			<if test="browserVersion != null and browserVersion != ''">
+				browser_version = #{browserVersion},
+			</if>
+			<if test="os != null and os != ''">
+				os = #{os},
+			</if>
+        </set>
+        where id = #{id}
+    </update>
+    
+    <delete id="deleteById" parameterType="java.lang.Long">
+         delete from sys_log where id = #{id}
+    </delete>
+
+	<!-- 获取访问量日统计列表  -->
+	<select id="getPvCounts" resultType="VisitCountDO">
+		SELECT
+			COUNT(1) AS count,
+            DATE_FORMAT(create_at,'%Y-%m-%d') AS date
+		FROM
+			sys_log
+		WHERE
+			create_at BETWEEN #{startDate} AND #{endDate}
+		GROUP BY
+			DATE_FORMAT(create_at, '%Y-%m-%d')
+	</select>
+
+	<!-- 获取IP日统计列表-->
+	<select id="getIpCounts" resultType="VisitCountDO">
+		SELECT
+			COUNT(DISTINCT ip) AS count,
+            DATE_FORMAT(create_at, '%Y-%m-%d') AS date
+		FROM
+			sys_log
+		WHERE
+			create_at BETWEEN #{startDate} AND #{endDate}
+		GROUP BY
+			DATE_FORMAT(create_at, '%Y-%m-%d')
+	</select>
+
+	<!-- 获取访问量(PV)统计数据 mysql版本-->
+	<select id="getPvStats" resultType="VisitStatsDO">
+		SELECT
+			COUNT(CASE WHEN DATE(create_at) = CURDATE() THEN 1 END) AS todayCount,
+			COUNT(*) AS totalCount,
+			ROUND(
+					CASE
+						WHEN COUNT(CASE WHEN DATE(create_at) = CURDATE() - INTERVAL 1 DAY AND TIME(create_at) &lt;= TIME(NOW()) THEN 1 END) = 0 THEN 0
+						ELSE
+							(COUNT(CASE WHEN DATE(create_at) = CURDATE() THEN 1 END) -
+							 COUNT(CASE WHEN DATE(create_at) = CURDATE() - INTERVAL 1 DAY AND TIME(create_at)  &lt;= TIME(NOW()) THEN 1 END)) /
+							COUNT(CASE WHEN DATE(create_at) = CURDATE() - INTERVAL 1 DAY AND TIME(create_at)  &lt;= TIME(NOW()) THEN 1 END)
+						END,
+					2) AS growthRate
+		FROM
+			sys_log
+	</select>
+
+	<!-- 获取IP统计数据 mysql版本-->
+	<select id="getUvStats" resultType="VisitStatsDO">
+		SELECT
+			COUNT(DISTINCT CASE WHEN DATE(create_at) = CURDATE() THEN ip END) AS todayCount,
+			COUNT(DISTINCT ip) AS totalCount,
+			ROUND(
+					CASE
+						WHEN COUNT(DISTINCT CASE WHEN DATE(create_at) = CURDATE() - INTERVAL 1 DAY AND TIME(create_at) &lt;= TIME(NOW()) THEN ip END) = 0 THEN 0
+						ELSE
+							(COUNT(DISTINCT CASE WHEN DATE(create_at) = CURDATE() THEN ip END) -
+							 COUNT(DISTINCT CASE WHEN DATE(create_at) = CURDATE() - INTERVAL 1 DAY AND TIME(create_at) &lt;= TIME(NOW()) THEN ip END)) /
+							COUNT(DISTINCT CASE WHEN DATE(create_at) = CURDATE() - INTERVAL 1 DAY AND TIME(create_at) &lt;= TIME(NOW()) THEN ip END)
+						END,
+					2) AS growthRate
+		FROM
+			sys_log
+	</select>
+</mapper>

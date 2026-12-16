@@ -1,0 +1,282 @@
+{
+  "checkedAt": "2026-12-13",
+  "faqs": [
+    {
+      "category": "门票预约",
+      "question": "湖南博物院的基本陈列和临时展览都免费吗？",
+      "answer": "基本陈列免费，仍要留意分时预约。临展可能单独售票，选票时请核对展名、费用和入场日期，以院方当期票务页面为准。",
+      "variants": [
+        "湖南博物院常设展和特展的票价一样吗？",
+        "去湘博看基展不花钱，临展也免票吗？"
+      ],
+      "source": "https://whhlyt.hunan.gov.cn/whhlyt/news/wlyw/202304/t20230425_29323425.html"
+    },
+    {
+      "category": "展览选择",
+      "question": "在长沙博物馆看哪一个展能系统了解长沙历史？",
+      "answer": "找“湘江北去·中流击水——长沙历史文化陈列”。这是长沙博物馆在滨江文化园的免费基本陈列，按历史发展介绍长沙地区，参观前可再核对展厅开放情况。",
+      "variants": [
+        "想了解长沙的城市变迁，长沙博物馆有什么常设展？",
+        "长沙博物馆哪个展讲长沙通史？"
+      ],
+      "source": "https://wwj.hunan.gov.cn/wwj/c100310/c100313/202610/t20261030_34091996.html"
+    },
+    {
+      "category": "开放时间",
+      "question": "长沙简牍博物馆周一开门吗？",
+      "answer": "常规周一开放，周二闭馆。馆方列出的参观时间为 09:00–17:00，16:30 停止领票入馆。除夕和正月初一、初二也闭馆，节假日请再看公告。",
+      "variants": [
+        "星期一去长沙简牍博物馆会碰上闭馆吗？",
+        "长沙简牍博物馆平时是周一休还是周二休？"
+      ],
+      "source": "https://www.chinajiandu.cn/News/Details/fw"
+    },
+    {
+      "category": "参观须知",
+      "question": "湖南美术馆展厅能用闪光灯或自拍杆拍照吗？",
+      "answer": "不能。展厅也不允许用支架类摄影器材。若想手持拍摄，请先查看展厅和作品旁的标识，不能仅凭关闭闪光灯就认定所有作品都能拍。",
+      "variants": [
+        "在湖南美术馆拍展品能打闪光灯吗？",
+        "去湖南美术馆可以带自拍杆或三脚架进展厅拍吗？"
+      ],
+      "source": "https://www.hnmsg.net/default.php?channel_id=18&mod=channel&temp=card_list_18"
+    },
+    {
+      "category": "门票预算",
+      "question": "岳麓书院全价票多少钱？两个人都买全价票要多少？",
+      "answer": "书院公布的全价票为每人40元，按两人各参观一次计算，共80元。这里只算书院门票。若有人符合优惠或免票条件，先核对证件要求，再按预约页面结算。",
+      "variants": [
+        "两人去岳麓书院不享受优惠，门票一共多少钱？",
+        "岳麓书院单人原价票是多少，买两张要多少？"
+      ],
+      "source": "https://ylsy.hnu.edu.cn/wbly/cgdn/zxdp.htm"
+    },
+    {
+      "category": "交通出行",
+      "question": "坐地铁去岳麓山南门和东门，分别在哪站下？",
+      "answer": "去南门可乘地铁4号线到湖南大学站，去东门可乘2号线到溁湾镇站。出站后还需要按指引步行至对应入口，节假日先核对景区出入口管控。",
+      "variants": [
+        "去岳麓山南大门和东大门各坐哪条地铁？",
+        "爬岳麓山从哪边进该选湖南大学站，哪边选溁湾镇站？"
+      ],
+      "source": "https://hunan.gov.cn/hnszf/c101474/202108/t20210827_20403750.html"
+    },
+    {
+      "category": "门票预约",
+      "question": "普通游客去橘子洲免费入园，还需要预约吗？",
+      "answer": "需要。长沙市文旅广电局公布的普通游园方式是提前实名预约，可在“岳麓山橘子洲旅游区”微信公众号查看时段。观光小火车另行购票，临时管控以当天公告为准。",
+      "variants": [
+        "不买观光车票只去橘子洲散步，要提前约吗？",
+        "橘子洲不收门票，普通游园是不是可以直接进去？"
+      ],
+      "source": "https://whhlyt.hunan.gov.cn/whhlyt/news/sxxw/202609/t20260923_34070837.html"
+    },
+    {
+      "category": "参观须知",
+      "question": "湖南省植物园允许带宠物入园或放飞无人机吗？",
+      "answer": "园方公告要求游客不要携带宠物入园，园内也禁止放飞无人机。出发前请在湖南省植物园公众号核对最新游园须知并办理预约。",
+      "variants": [
+        "去湖南省植物园赏花，能带小狗或者航拍吗？",
+        "长沙的省植物园对宠物和无人机有什么规定？"
+      ],
+      "source": "https://sthjt.hunan.gov.cn/sthjt/sthjswzx/c101085/c101088/202401/t20240125_32634320.html"
+    },
+    {
+      "category": "开放时间",
+      "question": "湖南烈士公园周一闭塔，是整个公园都不开吗？",
+      "answer": "不是。文旅部门公布的周一闭塔安排针对湖南烈士纪念塔，公园和纪念塔各有开放时间。只去散步可查公园公告；想入塔参观，可优先安排周二至周日并复核开放时段。",
+      "variants": [
+        "湖南烈士公园周一纪念塔关闭，还能进去逛公园吗？",
+        "烈士公园和湖南烈士纪念塔是一起在周一关闭吗？"
+      ],
+      "source": "https://whhlyt.hunan.gov.cn/whhlyt/news/sxxw/202609/t20260923_34070836.html"
+    },
+    {
+      "category": "街区游览",
+      "question": "逛长沙太平老街，有哪些老建筑细节值得看？",
+      "answer": "可以先看屋顶的小青瓦、坡面和封火墙，再留意临街的木门窗；走到老式公馆附近，还可观察石库门和青砖墙。建议在公共区域取景，不进入未开放的院落。",
+      "variants": [
+        "湖南长沙太平街适合拍哪些传统建筑细部？",
+        "太平老街除了小吃，屋顶和门窗有什么地方值得留意？"
+      ],
+      "source": "https://whhlyt.hunan.gov.cn/whhlyt/news/sxxw/201909/t20190910_5475088.html"
+    },
+    {
+      "category": "地点导航",
+      "question": "长沙的贾太傅祠是贾谊故居吗？地址在哪里？",
+      "answer": "是。贾太傅祠、贾太傅故宅都是贾谊故居的别称，地址为长沙市天心区太平街28号。导航时可直接搜“贾谊故居”再核对门牌。",
+      "variants": [
+        "在长沙找贾太傅故宅，导航哪一个地址？",
+        "贾太傅祠和太平街上的贾谊故居是同一处吗？"
+      ],
+      "source": "https://www.hunan.gov.cn/hnszf/jxxx/hslv/c101474/202108/t20210827_20403812.html"
+    },
+    {
+      "category": "特色美食",
+      "question": "长沙坡子街火宫殿有什么小吃制作技艺入选了国家级非遗？",
+      "answer": "是火宫殿臭豆腐制作技艺。名录关注的是这项制作技艺，不代表街上所有售卖臭豆腐的店铺都属于同一个项目。",
+      "variants": [
+        "坡子街火宫殿的国家级非遗小吃是哪一种？",
+        "火宫殿哪种传统小吃的做法属于国家级非遗？"
+      ],
+      "source": "https://whhlyt.hunan.gov.cn/whhlyt/news/mtjj/202612/t20261204_34118446.html"
+    }
+  ],
+  "knowledgeBases": [
+    {
+      "districtId": 430100,
+      "name": "景点攻略"
+    },
+    {
+      "districtId": 430100,
+      "name": "美食攻略"
+    },
+    {
+      "districtId": 430100,
+      "name": "住宿攻略"
+    },
+    {
+      "districtId": 430100,
+      "name": "交通攻略"
+    },
+    {
+      "districtId": 430100,
+      "name": "行程攻略"
+    },
+    {
+      "districtId": 430100,
+      "name": "出行注意事项"
+    }
+  ],
+  "documents": [
+    {
+      "knowledgeBase": "景点攻略",
+      "file": "guides/湖南博物院看马王堆文物怎样选票.md",
+      "source": "https://www.hunan.gov.cn/hnszf/jxxx/hslv/c101474/202108/t20210827_20401957.html",
+      "legacyKnowledgeBase": "湖南博物院看展与选票",
+      "previousKnowledgeBase": "博物馆与展览"
+    },
+    {
+      "knowledgeBase": "景点攻略",
+      "file": "guides/长沙博物馆的城市通史展怎么逛.md",
+      "source": "https://wwj.hunan.gov.cn/wwj/c100310/c100313/202610/t20261030_34091996.html",
+      "legacyKnowledgeBase": "长沙博物馆城市历史导览",
+      "previousKnowledgeBase": "博物馆与展览"
+    },
+    {
+      "knowledgeBase": "行程攻略",
+      "file": "guides/周一逛长沙简牍博物馆的时间安排.md",
+      "source": "https://www.chinajiandu.cn/News/Details/fw",
+      "legacyKnowledgeBase": "长沙简牍博物馆参观服务",
+      "previousKnowledgeBase": "博物馆与展览"
+    },
+    {
+      "knowledgeBase": "出行注意事项",
+      "file": "guides/湖南美术馆拍照和临摹前的准备.md",
+      "source": "https://www.hnmsg.net/default.php?channel_id=18&mod=channel&temp=card_list_18",
+      "legacyKnowledgeBase": "湖南美术馆观展与临摹",
+      "previousKnowledgeBase": "博物馆与展览"
+    },
+    {
+      "knowledgeBase": "景点攻略",
+      "file": "guides/岳麓书院全价票预算和两条看展路线.md",
+      "source": "https://ylsy.hnu.edu.cn/wbly/cgdn/zxdp.htm",
+      "legacyKnowledgeBase": "岳麓书院门票与导览",
+      "previousKnowledgeBase": "历史街区与人文"
+    },
+    {
+      "knowledgeBase": "交通攻略",
+      "file": "guides/岳麓山按入口选地铁和步行路线.md",
+      "source": "https://hunan.gov.cn/hnszf/c101474/202108/t20210827_20403750.html",
+      "legacyKnowledgeBase": "岳麓山登山口与徒步",
+      "previousKnowledgeBase": "山水与公园"
+    },
+    {
+      "knowledgeBase": "行程攻略",
+      "file": "guides/橘子洲看江景和去洲头怎样安排.md",
+      "source": "https://whhlyt.hunan.gov.cn/whhlyt/news/sxxw/202609/t20260923_34070837.html",
+      "legacyKnowledgeBase": "橘子洲预约与洲头游览",
+      "previousKnowledgeBase": "山水与公园"
+    },
+    {
+      "knowledgeBase": "出行注意事项",
+      "file": "guides/湖南省植物园赏花前先查什么.md",
+      "source": "https://sthjt.hunan.gov.cn/sthjt/sthjswzx/c101085/c101088/202401/t20240125_32634320.html",
+      "legacyKnowledgeBase": "湖南省植物园赏花与入园",
+      "previousKnowledgeBase": "山水与公园"
+    },
+    {
+      "knowledgeBase": "景点攻略",
+      "file": "guides/湖南烈士公园看纪念塔还是逛年嘉湖.md",
+      "source": "https://whhlyt.hunan.gov.cn/whhlyt/news/sxxw/202609/t20260923_34070836.html",
+      "legacyKnowledgeBase": "湖南烈士公园纪念与休闲",
+      "previousKnowledgeBase": "山水与公园"
+    },
+    {
+      "knowledgeBase": "行程攻略",
+      "file": "guides/太平老街从屋脊到门窗的观察路线.md",
+      "source": "https://whhlyt.hunan.gov.cn/whhlyt/news/sxxw/201909/t20190910_5475088.html",
+      "legacyKnowledgeBase": "太平老街街巷建筑",
+      "previousKnowledgeBase": "历史街区与人文"
+    },
+    {
+      "knowledgeBase": "景点攻略",
+      "file": "guides/在太平街寻找贾谊故居和古井.md",
+      "source": "https://www.hunan.gov.cn/hnszf/jxxx/hslv/c101474/202108/t20210827_20403812.html",
+      "legacyKnowledgeBase": "贾谊故居与西汉文人",
+      "previousKnowledgeBase": "历史街区与人文"
+    },
+    {
+      "knowledgeBase": "美食攻略",
+      "file": "guides/坡子街火宫殿看庙市文化和尝小吃.md",
+      "source": "https://whhlyt.hunan.gov.cn/whhlyt/news/mtjj/202612/t20261204_34118446.html",
+      "legacyKnowledgeBase": "坡子街火宫殿与长沙小吃",
+      "previousKnowledgeBase": "历史街区与人文"
+    },
+    {
+      "knowledgeBase": "美食攻略",
+      "file": "guides/长沙早餐点米粉怎样选粉和码子.md",
+      "source": "https://www.hunan.gov.cn/topic/ccjhl/djz/202107/t20210713_19909838.html"
+    },
+    {
+      "knowledgeBase": "美食攻略",
+      "file": "guides/糖油粑粑和葱油粑粑怎么选.md",
+      "source": "https://whhlyt.hunan.gov.cn/whhlyt/english/TourismInRegions/Changsha/Food/202205/t20220527_24655444.html"
+    },
+    {
+      "knowledgeBase": "住宿攻略",
+      "file": "guides/逛太平街住五一商圈怎样选位置.md",
+      "source": "https://www.hunan.gov.cn/hnszf/hnyw/szdt/202404/t20240430_33290127.html"
+    },
+    {
+      "knowledgeBase": "住宿攻略",
+      "file": "guides/长沙南站赶早班高铁前一晚住哪里.md",
+      "source": "https://www.hunan.gov.cn/hnszf/hnyw/zwdt/202602/t20260203_33908314.html"
+    },
+    {
+      "knowledgeBase": "住宿攻略",
+      "file": "guides/长沙亲子住宿订房前要问什么.md",
+      "source": "https://amr.hunan.gov.cn/ztx/xfzqybhx/202609/t20260923_34070877.html"
+    },
+    {
+      "knowledgeBase": "交通攻略",
+      "file": "guides/长沙黄花机场进城选地铁还是磁浮.md",
+      "source": "https://www.hunan.gov.cn/hnszf/hnyw/sy/hnyw1/202206/t20220628_26527232.html"
+    },
+    {
+      "knowledgeBase": "交通攻略",
+      "file": "guides/长沙南站出站后怎样找网约车上车点.md",
+      "source": "https://jtt.hunan.gov.cn/jtt/xxgk/gzdt/szdt1/202512/t20251204_33862162.html"
+    },
+    {
+      "knowledgeBase": "行程攻略",
+      "file": "guides/湖南省博物馆和烈士公园半日游.md",
+      "source": "https://whhlyt.hunan.gov.cn/whhlyt/news/mtjj/202604/t20260413_33953438.html"
+    },
+    {
+      "knowledgeBase": "出行注意事项",
+      "file": "guides/湘博预约和候补怎样确认入馆资格.md",
+      "source": "https://wwj.hunan.gov.cn/wwj/c100310/c100313/202603/t20260304_33926064.html"
+    }
+  ]
+}

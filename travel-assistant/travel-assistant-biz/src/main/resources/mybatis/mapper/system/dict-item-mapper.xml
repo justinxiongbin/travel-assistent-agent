@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.system.DictItemDAO">
+
+	<sql id="queryWhereSql">
+		<if test="id != null">
+			and id = #{id}
+		</if>
+		<if test="keywords!=null and keywords!=''">
+			and (
+			value like concat('%',#{keywords},'%')
+			or
+			label like concat('%',#{keywords},'%')
+			)
+		</if>
+		<if test="dictCode != null and dictCode != ''">
+			and dict_code = #{dictCode}
+		</if>
+		<if test="value != null and value != ''">
+			and value = #{value}
+		</if>
+		<if test="label != null and label != ''">
+			and label = #{label}
+		</if>
+		<if test="tagType != null and tagType != ''">
+			and tag_type = #{tagType}
+		</if>
+		<if test="status != null">
+			and status = #{status}
+		</if>
+		<if test="sort != null">
+			and sort = #{sort}
+		</if>
+		<if test="remark != null and remark != ''">
+			and remark = #{remark}
+		</if>
+		<if test="idList != null and idList.size() > 0">
+             and id in
+             <foreach collection="idList" open="(" close=")"
+                    separator="," item="item">
+               #{item}
+             </foreach>
+        </if>
+	</sql>
+
+	<sql id="queryOrderBySql">
+		<if test="orderByFields != null">
+			order by ${orderByFields}
+		</if>
+	</sql>
+
+	<select id="queryList" parameterType="DictItemQuery" resultType="DictItemDO">
+		select * from sys_dict_item
+		<where>
+			<include refid="queryWhereSql" />
+		</where>
+		<include refid="queryOrderBySql"></include>
+	</select>
+
+	<select id="queryCount" parameterType="DictItemQuery" resultType="java.lang.Integer">
+		select count(*) from sys_dict_item
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+	</select>
+
+	<select id="queryForPage" parameterType="DictItemQuery" resultType="DictItemDO">
+		select * from sys_dict_item
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+		<include refid="queryOrderBySql"></include>
+		limit #{startRow}, #{pageSize}
+	</select>
+    
+    <insert id="insert" parameterType="DictItemDO" keyProperty="id">
+    	insert into sys_dict_item(dict_code, value, label, tag_type, status, sort, remark, create_at, create_by, update_at, update_by)
+    	values(#{dictCode}, #{value}, #{label}, #{tagType}, #{status}, #{sort}, #{remark}, now(), #{createBy}, now(), #{createBy})
+	</insert>
+    
+    <update id="updateById" parameterType="DictItemDO">
+        update sys_dict_item
+        <set>
+			<if test="dictCode != null and dictCode != ''">
+				dict_code = #{dictCode},
+			</if>
+			<if test="value != null and value != ''">
+				value = #{value},
+			</if>
+			<if test="label != null and label != ''">
+				label = #{label},
+			</if>
+			<if test="tagType != null and tagType != ''">
+				tag_type = #{tagType},
+			</if>
+			<if test="status != null">
+				status = #{status},
+			</if>
+			<if test="sort != null">
+				sort = #{sort},
+			</if>
+			<if test="remark != null and remark != ''">
+				remark = #{remark},
+			</if>
+			<if test="updateBy != null">
+				update_by = #{updateBy},
+			</if>
+			update_at = now()
+        </set>
+        where id = #{id}
+    </update>
+
+	<update id="updateByIds" parameterType="DictItemQuery">
+		update sys_dict_item
+		<set>
+			<if test="dictCode != null and dictCode != ''">
+				dict_code = #{dictCode},
+			</if>
+			<if test="value != null and value != ''">
+				value = #{value},
+			</if>
+			<if test="label != null and label != ''">
+				label = #{label},
+			</if>
+			<if test="tagType != null and tagType != ''">
+				tag_type = #{tagType},
+			</if>
+			<if test="status != null">
+				status = #{status},
+			</if>
+			<if test="sort != null">
+				sort = #{sort},
+			</if>
+			<if test="remark != null and remark != ''">
+				remark = #{remark},
+			</if>
+			<if test="updateBy != null">
+				update_by = #{updateBy},
+			</if>
+			update_at = now()
+		</set>
+		where id in
+		<foreach collection="idList" open="(" close=")"
+				 separator="," item="item">
+			#{item}
+		</foreach>
+	</update>
+    
+    <delete id="deleteById" parameterType="java.lang.Long">
+         delete from sys_dict_item where id = #{id}
+    </delete>
+
+	<delete id="deleteByCondition" parameterType="DictItemQuery">
+		delete from sys_dict_item
+		where
+		<if test="idList != null and idList.size() > 0">
+			 id in
+			<foreach collection="idList" open="(" close=")"
+					 separator="," item="item">
+				#{item}
+			</foreach>
+		</if>
+		<if test="dictCodeList != null and dictCodeList.size() > 0">
+			dict_code in
+			<foreach collection="dictCodeList" open="(" close=")"
+					 separator="," item="item">
+				#{item}
+			</foreach>
+		</if>
+	</delete>
+
+</mapper>

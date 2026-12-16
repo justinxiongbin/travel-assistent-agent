@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.travel.TravelOverviewDAO">
+
+    <!-- 旧匿名身份仅保留历史，不进入注册账号列表，也不得通过启停接口恢复。 -->
+    <sql id="registeredUser">
+        is_delete = 0
+        AND LOWER(LEFT(username, 6)) &lt;&gt; 'guest_'
+        AND COALESCE(password_hash, '') &lt;&gt; '!guest'
+    </sql>
+
+    <sql id="users">
+        FROM travel_user
+        WHERE <include refid="registeredUser"/>
+        <if test="id != null">AND id = #{id}</if>
+        <if test="status != null">AND status = #{status}</if>
+    </sql>
+
+    <select id="countUsers" resultType="int">
+        SELECT COUNT(*) <include refid="users"/>
+    </select>
+
+    <select id="listUsers" resultType="TravelUserSummaryDO">
+        SELECT id, username, nickname, avatar,
+               CASE WHEN CHAR_LENGTH(TRIM(password_hash)) &gt; 0 THEN 1 ELSE 0 END AS password_set,
+               status, create_at, update_at
+        <include refid="users"/>
+        ORDER BY create_at DESC, id DESC
+        LIMIT #{startRow}, #{pageSize}
+    </select>
+
+    <!-- 停用与撤销已签发的游客会话原子完成；重新启用不恢复旧会话。 -->
+    <update id="updateUserStatus">
+        UPDATE travel_user
+        SET status = #{status},
+            session_epoch = session_epoch + CASE WHEN #{status} = 1 THEN 1 ELSE 0 END,
+            update_actor_type = 2, update_by = #{actorId}, update_at = NOW()
+        WHERE id = #{id} AND <include refid="registeredUser"/> AND status &lt;&gt; #{status}
+    </update>
+
+    <sql id="conversations">
+        FROM travel_conversation c
+        WHERE c.is_delete = 0
+          AND EXISTS (SELECT 1 FROM travel_user u WHERE u.id = c.user_id AND u.is_delete = 0)
+        <if test="id != null">AND c.id = #{id}</if>
+        <if test="faqMissOnly">
+            AND EXISTS (SELECT 1 FROM travel_message m
+                        WHERE m.conversation_id = c.id AND m.speaker = 1 AND m.faq_result = 0)
+        </if>
+        <if test="failureOnly">
+            AND EXISTS (SELECT 1 FROM travel_message m
+                        WHERE m.conversation_id = c.id AND m.speaker = 2 AND m.message_state = 3)
+        </if>
+    </sql>
+
+    <select id="countConversations" resultType="int">
+        SELECT COUNT(*) <include refid="conversations"/>
+    </select>
+    <!-- 只统计本页会话；未做 FAQ 匹配的问题不计入未命中。 -->
+    <select id="listConversations" resultType="TravelConversationSummaryDO">
+        SELECT page.id, page.update_at, page.has_trip,
+               COUNT(CASE WHEN m.speaker = 1 THEN 1 END) AS question_count,
+               COUNT(CASE WHEN m.speaker = 2 THEN 1 END) AS reply_count,
+               COUNT(CASE WHEN m.speaker = 2 AND m.message_state = 2 THEN 1 END) AS stopped_count,
+               COUNT(CASE WHEN m.speaker = 2 AND m.message_state = 3 THEN 1 END) AS failure_count,
+               COUNT(CASE WHEN m.speaker = 1 AND m.faq_result = 1 THEN 1 END) AS faq_hit_count,
+               COUNT(CASE WHEN m.speaker = 1 AND m.faq_result = 0 THEN 1 END) AS faq_miss_count
+        FROM (
+            SELECT c.id, c.update_at,
+                   EXISTS (SELECT 1 FROM travel_trip t WHERE t.id = c.current_trip_id
+                           AND t.user_id = c.user_id AND t.is_delete = 0) AS has_trip
+            <include refid="conversations"/>
+            ORDER BY c.update_at DESC, c.id DESC
+            LIMIT #{startRow}, #{pageSize}
+        ) page
+        LEFT JOIN travel_message m ON m.conversation_id = page.id
+        GROUP BY page.id, page.update_at, page.has_trip
+        ORDER BY page.update_at DESC, page.id DESC
+    </select>
+
+    <sql id="tripStatus">
+        CASE WHEN t.start_date IS NULL OR t.end_date IS NULL THEN 'UNDATED'
+             WHEN t.start_date &gt; #{today} THEN 'UPCOMING'
+             WHEN t.end_date &lt; #{today} THEN 'FINISHED'
+             ELSE 'ACTIVE' END
+    </sql>
+
+    <sql id="trips">
+        FROM travel_trip t
+        WHERE t.is_delete = 0
+          AND EXISTS (SELECT 1 FROM travel_user u WHERE u.id = t.user_id AND u.is_delete = 0)
+        <if test="id != null">AND t.id = #{id}</if>
+        <if test="tripStatus != null">AND <include refid="tripStatus"/> = #{tripStatus}</if>
+        <if test="pendingOnly">
+            AND EXISTS (SELECT 1 FROM travel_trip_cost p WHERE p.trip_id = t.id AND p.cost_basis = 3)
+        </if>
+    </sql>
+
+    <select id="countTrips" resultType="int">
+        SELECT COUNT(*) <include refid="trips"/>
+    </select>
+    <!-- 活动与费用分别统计，避免一对多关联后重复计数。 -->
+    <select id="listTrips" resultType="TravelTripSummaryDO">
+        SELECT page.id, page.update_at, page.traveler_count, page.trip_status, page.day_count,
+               (SELECT COUNT(*) FROM travel_trip_activity a WHERE a.trip_id = page.id) AS activity_count,
+               SUM(CASE WHEN p.cost_basis IN (1, 2)
+                        THEN p.unit_price * p.quantity * COALESCE(p.period_count, 1) END) AS total_estimate,
+               COUNT(CASE WHEN p.cost_basis = 1 THEN 1 END) AS known_count,
+               COUNT(CASE WHEN p.cost_basis = 2 THEN 1 END) AS estimated_count,
+               COUNT(CASE WHEN p.cost_basis = 3 THEN 1 END) AS pending_count,
+               COUNT(CASE WHEN p.cost_basis = 4 THEN 1 END) AS excluded_count
+        FROM (
+            SELECT t.id, t.update_at, t.traveler_count, <include refid="tripStatus"/> AS trip_status,
+                   COALESCE(t.day_count, TIMESTAMPDIFF(DAY, t.start_date, t.end_date) + 1) AS day_count
+            <include refid="trips"/>
+            ORDER BY t.update_at DESC, t.id DESC
+            LIMIT #{startRow}, #{pageSize}
+        ) page
+        LEFT JOIN travel_trip_cost p ON p.trip_id = page.id
+        GROUP BY page.id, page.update_at, page.traveler_count, page.trip_status, page.day_count
+        ORDER BY page.update_at DESC, page.id DESC
+    </select>
+</mapper>

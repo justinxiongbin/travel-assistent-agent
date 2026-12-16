@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: travel-assistant-mcp-server
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+  ai:
+    mcp:
+      server:
+        name: ${spring.application.name}
+        version: 0.1.0
+        type: SYNC
+        protocol: STATELESS
+        streamable-http:
+          mcp-endpoint: /mcp
+        capabilities:
+          tool: true
+          resource: false
+          prompt: false
+          completion: false
+
+server:
+  address: ${TRAVEL_ASSISTANT_MCP_ADDRESS:127.0.0.1}
+  port: ${TRAVEL_ASSISTANT_MCP_PORT:8002}
+
+travel:
+  mcp:
+    qweather:
+      host: ${TRAVEL_ASSISTANT_QWEATHER_HOST:}
+      developer-id: ${TRAVEL_ASSISTANT_QWEATHER_DEVELOPER_ID:}
+      project-id: ${TRAVEL_ASSISTANT_QWEATHER_PROJECT_ID:}
+      key-id: ${TRAVEL_ASSISTANT_QWEATHER_KEY_ID:}
+      private-key-path: ${TRAVEL_ASSISTANT_QWEATHER_PRIVATE_KEY_PATH:}
+
+logging:
+  pattern:
+    level: '%5p [traceId=%X{traceId:--}]'
+  level:
+    # 框架的握手与异常日志可能直接包含客户端元数据或解析原文，改由受控的路由日志记录。
+    io.modelcontextprotocol.server.McpStatelessAsyncServer: "OFF"
+    io.modelcontextprotocol.util.ToolInputValidator: "OFF"
+    org.springframework.ai.mcp.server.webmvc.transport.WebMvcStatelessServerTransport: "OFF"

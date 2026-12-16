@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.system.DistrictDAO">
+
+    <sql id="queryWhereSql">
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="name != null and name != ''">
+            and name like concat('%', #{name}, '%')
+        </if>
+        <if test="keywords != null and keywords != ''">
+            and (
+                name like concat('%', #{keywords}, '%')
+                or short_name like concat('%', #{keywords}, '%')
+                or merger_name like concat('%', #{keywords}, '%')
+                or pinyin like concat('%', #{keywords}, '%')
+            )
+        </if>
+        <if test="parentId != null">
+            and parent_id = #{parentId}
+        </if>
+        <if test="level != null">
+            and level = #{level}
+        </if>
+        <if test="idList != null and idList.size() > 0">
+            and id in
+            <foreach collection="idList" open="(" close=")"
+                     separator="," item="item">
+                #{item}
+            </foreach>
+        </if>
+    </sql>
+
+    <sql id="queryOrderBySql">
+        <if test="orderByFields != null">
+            order by ${orderByFields}
+        </if>
+    </sql>
+
+    <select id="queryList" parameterType="DistrictQuery" resultType="DistrictDO">
+        select * from sys_district
+        <where>
+            <include refid="queryWhereSql" />
+        </where>
+        <include refid="queryOrderBySql"></include>
+    </select>
+
+    <select id="queryCount" parameterType="DistrictQuery" resultType="java.lang.Integer">
+        select count(*) from sys_district
+        <where>
+            <include refid="queryWhereSql"></include>
+        </where>
+    </select>
+
+    <select id="queryForPage" parameterType="DistrictQuery" resultType="DistrictDO">
+        select * from sys_district
+        <where>
+            <include refid="queryWhereSql"></include>
+        </where>
+        <include refid="queryOrderBySql"></include>
+        limit #{startRow}, #{pageSize}
+    </select>
+
+    <select id="queryById" parameterType="java.lang.Long" resultType="DistrictDO">
+        select * from sys_district where id = #{id}
+    </select>
+
+    <sql id="ids">
+        <foreach collection="ids" open="(" close=")" separator="," item="item">
+            #{item}
+        </foreach>
+    </sql>
+
+    <select id="lockByIds" resultType="DistrictDO">
+        select id, parent_id, level from sys_district
+        where id in <include refid="ids"/> order by id for update
+    </select>
+
+    <select id="referencedByKnowledgeBase" resultType="boolean">
+        select exists (
+            select 1 from travel_knowledge_base k join sys_district c on c.id = k.district_id
+            where k.is_delete = 0
+              and (c.id in <include refid="ids"/> or c.parent_id in <include refid="ids"/>)
+        )
+    </select>
+
+    <!-- 行政区划代码为手工指定的主键，并非自增 ID。 -->
+    <insert id="insert" parameterType="DistrictDO">
+        insert into sys_district(id, parent_id, name, level, merger_name, short_name, pinyin, sort)
+        values(#{id}, #{parentId}, #{name}, #{level}, #{mergerName}, #{shortName}, #{pinyin}, #{sort})
+    </insert>
+
+    <update id="updateById" parameterType="DistrictDO">
+        update sys_district
+        <set>
+            <if test="parentId != null">
+                parent_id = #{parentId},
+            </if>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="level != null">
+                level = #{level},
+            </if>
+            <if test="mergerName != null and mergerName != ''">
+                merger_name = #{mergerName},
+            </if>
+            <if test="shortName != null and shortName != ''">
+                short_name = #{shortName},
+            </if>
+            <if test="pinyin != null and pinyin != ''">
+                pinyin = #{pinyin},
+            </if>
+            <if test="sort != null">
+                sort = #{sort},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteByIds">
+        delete from sys_district where id in <include refid="ids"/>
+    </delete>
+
+</mapper>

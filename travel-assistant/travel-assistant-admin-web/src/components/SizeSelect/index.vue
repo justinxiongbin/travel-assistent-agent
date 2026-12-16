@@ -1,0 +1,80 @@
+<template>
+  <!-- 布局大小 -->
+  <el-tooltip
+    :disabled="inSettings"
+    :content="t('sizeSelect.tooltip')"
+    effect="dark"
+    placement="bottom"
+  >
+    <el-dropdown
+      trigger="click"
+      :placement="inSettings ? 'bottom-end' : 'bottom'"
+      :teleported="!inSettings"
+      @command="handleSizeChange"
+    >
+      <button
+        v-if="inSettings"
+        type="button"
+        class="size-trigger workspace-preference-trigger"
+        :aria-label="t('sizeSelect.tooltip')"
+      >
+        {{ currentSize }}
+        <el-icon aria-hidden="true"><ArrowDown /></el-icon>
+      </button>
+      <div v-else class="size-trigger">
+        <div class="i-svg:size" />
+      </div>
+      <template #dropdown>
+        <el-dropdown-menu>
+          <el-dropdown-item
+            v-for="item of sizeOptions"
+            :key="item.value"
+            :disabled="appStore.size === item.value"
+            :aria-current="appStore.size === item.value ? 'true' : undefined"
+            :command="item.value"
+          >
+            {{ item.label }}
+          </el-dropdown-item>
+        </el-dropdown-menu>
+      </template>
+    </el-dropdown>
+  </el-tooltip>
+</template>
+
+<script setup lang="ts">
+import { ArrowDown } from "@element-plus/icons-vue";
+import { ComponentSize } from "@/enums/settings";
+import { useAppStore } from "@/store/modules/app";
+
+defineProps<{ inSettings?: boolean }>();
+
+const { t } = useI18n();
+const sizeOptions = computed(() => {
+  return [
+    { label: t("sizeSelect.small"), value: ComponentSize.SMALL },
+    { label: t("sizeSelect.default"), value: ComponentSize.DEFAULT },
+    { label: t("sizeSelect.large"), value: ComponentSize.LARGE },
+  ];
+});
+
+const appStore = useAppStore();
+const currentSize = computed(
+  () =>
+    sizeOptions.value.find((item) => item.value === appStore.size)?.label ?? t("sizeSelect.default")
+);
+
+function handleSizeChange(size: string) {
+  appStore.changeSize(size);
+  ElMessage.success(t("sizeSelect.message.success"));
+}
+</script>
+
+<style lang="scss" scoped>
+.size-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+</style>

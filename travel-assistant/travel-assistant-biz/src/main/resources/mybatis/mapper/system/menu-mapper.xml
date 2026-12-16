@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.system.MenuDAO">
+
+    <sql id="queryWhereSql">
+		<if test="id != null">
+			and id = #{id}
+		</if>
+		<if test="keywords !=null and keywords!=''">
+			and name like concat('%',#{keywords},'%')
+		</if>
+		<if test="parentId != null">
+			and parent_id = #{parentId}
+		</if>
+		<if test="treePath != null and treePath != ''">
+			and tree_path = #{treePath}
+		</if>
+		<if test="name != null and name != ''">
+			and name = #{name}
+		</if>
+		<if test="type != null and type != ''">
+			and type = #{type}
+		</if>
+		<if test="notType!=null and notType!=''">
+			and type != #{notType}
+		</if>
+		<if test="routeName != null and routeName != ''">
+			and route_name = #{routeName}
+		</if>
+		<if test="routePath != null and routePath != ''">
+			and route_path = #{routePath}
+		</if>
+		<if test="component != null and component != ''">
+			and component = #{component}
+		</if>
+		<if test="perm != null and perm != ''">
+			and perm = #{perm}
+		</if>
+		<if test="alwaysShow != null">
+			and always_show = #{alwaysShow}
+		</if>
+		<if test="keepAlive != null">
+			and keep_alive = #{keepAlive}
+		</if>
+		<if test="visible != null">
+			and visible = #{visible}
+		</if>
+		<if test="sort != null">
+			and sort = #{sort}
+		</if>
+		<if test="icon != null and icon != ''">
+			and icon = #{icon}
+		</if>
+		<if test="redirect != null and redirect != ''">
+			and redirect = #{redirect}
+		</if>
+		<if test="params != null and params != ''">
+			and params = #{params}
+		</if>
+		<if test="idList != null and idList.size() > 0">
+             and id in
+             <foreach collection="idList" open="(" close=")"
+                    separator="," item="item">
+               #{item}
+             </foreach>
+        </if>
+		<if test="types != null and types.size() > 0">
+			and type in
+			<foreach collection="types" open="(" close=")"
+					 separator="," item="item">
+				#{item}
+			</foreach>
+		</if>
+	</sql>
+
+	<sql id="queryOrderBySql">
+		<if test="orderByFields != null">
+			order by ${orderByFields}
+		</if>
+	</sql>
+
+	<select id="queryList" parameterType="MenuQuery" resultType="MenuDO">
+		select * from sys_menu
+		<where>
+			<include refid="queryWhereSql" />
+		</where>
+		<include refid="queryOrderBySql"></include>
+	</select>
+
+	<select id="queryCount" parameterType="MenuQuery" resultType="java.lang.Integer">
+		select count(*) from sys_menu
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+	</select>
+
+	<select id="queryForPage" parameterType="MenuQuery" resultType="MenuDO">
+		select * from sys_menu
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+		<include refid="queryOrderBySql"></include>
+		limit #{startRow}, #{pageSize}
+	</select>
+    
+    <insert id="insert" parameterType="MenuDO" useGeneratedKeys="true" keyProperty="id">
+    	insert into sys_menu(parent_id, tree_path, name, type, route_name, route_path, component, perm, always_show, keep_alive, visible, sort, icon, redirect, create_at, update_at, params)
+    	values(#{parentId}, #{treePath}, #{name}, #{type}, #{routeName}, #{routePath}, #{component}, #{perm}, #{alwaysShow}, #{keepAlive}, #{visible}, #{sort}, #{icon}, #{redirect}, now(), now(), #{params})
+	</insert>
+    
+    <update id="updateById" parameterType="MenuDO">
+        update sys_menu
+        <set>
+			<if test="parentId != null">
+				parent_id = #{parentId},
+			</if>
+			<if test="treePath != null and treePath != ''">
+				tree_path = #{treePath},
+			</if>
+			<if test="name != null and name != ''">
+				name = #{name},
+			</if>
+			<if test="type != null and type != ''">
+				type = #{type},
+			</if>
+			<if test="routeName != null and routeName != ''">
+				route_name = #{routeName},
+			</if>
+			<if test="routePath != null and routePath != ''">
+				route_path = #{routePath},
+			</if>
+			<if test="component != null and component != ''">
+				component = #{component},
+			</if>
+			<if test="perm != null and perm != ''">
+				perm = #{perm},
+			</if>
+			<if test="alwaysShow != null">
+				always_show = #{alwaysShow},
+			</if>
+			<if test="keepAlive != null">
+				keep_alive = #{keepAlive},
+			</if>
+			<if test="visible != null">
+				visible = #{visible},
+			</if>
+			<if test="sort != null">
+				sort = #{sort},
+			</if>
+			<if test="icon != null and icon != ''">
+				icon = #{icon},
+			</if>
+			<if test="redirect != null and redirect != ''">
+				redirect = #{redirect},
+			</if>
+			<if test="params != null and params != ''">
+				params = #{params},
+			</if>
+			<if test="updateBy != null">
+				update_by = #{updateBy},
+			</if>
+			update_at = now()
+        </set>
+        where id = #{id}
+    </update>
+
+	<update id="updateByCondition" parameterType="MenuQuery">
+		update sys_menu
+		<set>
+			<if test="parentId != null">
+				parent_id = #{parentId},
+			</if>
+			<if test="treePath != null and treePath != ''">
+				tree_path = #{treePath},
+			</if>
+			<if test="name != null and name != ''">
+				name = #{name},
+			</if>
+			<if test="type != null and type != ''">
+				type = #{type},
+			</if>
+			<if test="routeName != null and routeName != ''">
+				route_name = #{routeName},
+			</if>
+			<if test="routePath != null and routePath != ''">
+				route_path = #{routePath},
+			</if>
+			<if test="component != null and component != ''">
+				component = #{component},
+			</if>
+			<if test="perm != null and perm != ''">
+				perm = #{perm},
+			</if>
+			<if test="alwaysShow != null">
+				always_show = #{alwaysShow},
+			</if>
+			<if test="keepAlive != null">
+				keep_alive = #{keepAlive},
+			</if>
+			<if test="visible != null">
+				visible = #{visible},
+			</if>
+			<if test="sort != null">
+				sort = #{sort},
+			</if>
+			<if test="icon != null and icon != ''">
+				icon = #{icon},
+			</if>
+			<if test="redirect != null and redirect != ''">
+				redirect = #{redirect},
+			</if>
+			<if test="params != null and params != ''">
+				params = #{params},
+			</if>
+			update_at = now()
+		</set>
+		where
+		    <if test="parentId!=null">
+				parent_id = #{parentId}
+			</if>
+	</update>
+
+
+    <select id="lockSubtreeIds" resultType="java.lang.Long">
+        select id from sys_menu
+        where id = #{id}
+           or CONCAT(',', tree_path, ',') LIKE CONCAT('%,', #{id}, ',%')
+        for update
+    </select>
+
+    <sql id="menuIdList">
+        <choose>
+            <when test="menuIds != null and menuIds.size() > 0">
+                <foreach collection="menuIds" item="menuId" open="(" close=")" separator=",">
+                    #{menuId}
+                </foreach>
+            </when>
+            <otherwise>(NULL)</otherwise>
+        </choose>
+    </sql>
+
+    <delete id="deleteByIds">
+        delete from sys_menu
+        where id in <include refid="menuIdList"/>
+    </delete>
+
+	<!-- 获取路由列表 -->
+	<select id="getMenusByRoleCodes" resultType="MenuDO">
+		SELECT
+		DISTINCT t1.id,
+		t1.name,
+		t1.parent_id,
+		t1.route_name,
+		t1.route_path,
+		t1.component,
+		t1.icon,
+		t1.sort,
+		t1.visible,
+		t1.redirect,
+		t1.type,
+		t1.always_show,
+		t1.keep_alive,
+		t1.params
+		FROM
+		sys_menu t1
+		INNER JOIN sys_role_menu t2 ON t1.id = t2.menu_id
+		INNER JOIN sys_role t3 ON t2.role_id = t3.id AND t3.status = 0 AND t3.is_delete = 0
+		WHERE t1.type != 'B'
+		<choose>
+			<when test="roleCodes != null and roleCodes.size() > 0">
+				AND t3.code IN
+				<foreach item="roleCode" open="(" close=")" separator="," collection="roleCodes" >
+					#{roleCode}
+				</foreach>
+			</when>
+			<otherwise>
+				AND 1 = 0
+			</otherwise>
+		</choose>
+		ORDER BY
+		t1.sort
+	</select>
+</mapper>

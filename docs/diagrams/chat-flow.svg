@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="2172" viewBox="0 0 1280 2172" role="img" aria-labelledby="title desc">
+<title id="title">对话 API 与 HarnessAgent 执行流程</title>
+<desc id="desc">以 POST /api/v1/chat/stream 为入口。鉴权后发送状态事件，精确 FAQ 快速返回；未命中时由 HarnessAgent 推理，仅 searchGuide 将结果交回模型。天气 MCP 工具按需查询实况、单日或连续多日预报并直接返回。工具直返或模型结束后校验结果，复核身份并返回预览。异常区分建流前后。</desc>
+<defs>
+<style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} .mono{font-family:Consolas,"SF Mono",monospace} .b{font-weight:700}</style>
+<marker id="arrow0" orient="auto" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5"><path d="M0 0 L12 6.5 L0 13 Z" fill="#627F93"/></marker>
+<marker id="arrow1" orient="auto" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5"><path d="M0 0 L12 6.5 L0 13 Z" fill="#08786B"/></marker>
+<marker id="arrow2" orient="auto" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5"><path d="M0 0 L12 6.5 L0 13 Z" fill="#6A40B5"/></marker>
+<marker id="arrow3" orient="auto" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5"><path d="M0 0 L12 6.5 L0 13 Z" fill="#165CA5"/></marker>
+<marker id="arrow4" orient="auto" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5"><path d="M0 0 L12 6.5 L0 13 Z" fill="#A94420"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="2172" rx="0" fill="#F6F9FC" stroke="none" stroke-width="1.7"/>
+<rect x="48" y="30" width="7" height="72" rx="3" fill="#165CA5" stroke="none" stroke-width="1.7"/>
+<text x="76" y="61" font-size="35" fill="#122D46" class="b" text-anchor="start">对话 API 与 HarnessAgent 执行流程</text>
+<text x="76" y="98" font-size="20" fill="#405B70" class="" text-anchor="start">蓝色是 API 处理，紫色是模型与工具调用，绿色是验证后的结果，橙色是异常出口。</text>
+<text x="1193" y="60" font-size="22" fill="#165CA5" class="mono b" text-anchor="end">POST /api/v1/chat/stream</text>
+<rect x="48" y="127" width="1144" height="47" rx="11" fill="#165CA5" stroke="none" stroke-width="1.7"/>
+<text x="68" y="159" font-size="23" fill="white" class="b" text-anchor="start">01   接收请求与准备上下文</text>
+<text x="1168" y="158" font-size="19" fill="white" class="" text-anchor="end">API 入口  /  建流前先校验</text>
+<g>
+<rect x="48" y="195" width="712" height="86" rx="15" fill="#ECF4FF" stroke="#B2D1F0" stroke-width="1.7"/>
+<text x="70" y="229" font-size="23" fill="#165CA5" class="b" text-anchor="start">ApiTraceFilter → Spring MVC → ApiRequestLogAspect</text>
+<text x="70" y="260" font-size="20" fill="#405B70" class="" text-anchor="start">生成 traceId，匹配路由，校验 PreviewRequest，记录脱敏入参。</text>
+</g>
+<g>
+<rect x="833" y="195" width="359" height="86" rx="15" fill="#FFF4EB" stroke="#EFC4AA" stroke-width="1.7"/>
+<text x="855" y="229" font-size="23" fill="#A94420" class="b" text-anchor="start">参数绑定或校验失败</text>
+<text x="855" y="260" font-size="20" fill="#405B70" class="" text-anchor="start">返回 HTTP 错误，不调用 Agent。</text>
+</g>
+<path d="M761 238 H830" fill="none" stroke="#A94420" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow4)"/>
+<path d="M404 282 V312" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="315" width="712" height="86" rx="15" fill="#FFFFFF" stroke="#C4D5E1" stroke-width="1.7"/>
+<text x="70" y="349" font-size="23" fill="#122D46" class="b" text-anchor="start">AssistantController.stream → preview</text>
+<text x="70" y="380" font-size="20" fill="#405B70" class="" text-anchor="start">IP 限流 → 鉴权并读取工作区快照 → 校验版本 → 账号限流。</text>
+</g>
+<g>
+<rect x="833" y="315" width="359" height="86" rx="15" fill="#FFF4EB" stroke="#EFC4AA" stroke-width="1.7"/>
+<text x="855" y="349" font-size="23" fill="#A94420" class="b" text-anchor="start">建流前拒绝请求</text>
+<text x="855" y="380" font-size="20" fill="#405B70" class="" text-anchor="start">HTTP 状态码 + JSON Result。</text>
+</g>
+<path d="M761 358 H830" fill="none" stroke="#A94420" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow4)"/>
+<path d="M404 402 V432" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="435" width="712" height="86" rx="15" fill="#ECF4FF" stroke="#B2D1F0" stroke-width="1.7"/>
+<text x="70" y="469" font-size="23" fill="#165CA5" class="b" text-anchor="start">校验通过 → 首帧 status → TravelAgent.ask</text>
+<text x="70" y="500" font-size="20" fill="#405B70" class="" text-anchor="start">先执行 KnowledgeService.exact，检查是否精确命中本地 FAQ。</text>
+</g>
+<g>
+<rect x="833" y="435" width="359" height="86" rx="15" fill="#EAF9F5" stroke="#98D8C6" stroke-width="1.7"/>
+<text x="855" y="469" font-size="23" fill="#08786B" class="b" text-anchor="start">直接构造 SOURCE 答复</text>
+<text x="855" y="500" font-size="20" fill="#405B70" class="" text-anchor="start">采用已发布原文，跳过模型和工具。</text>
+</g>
+<path d="M761 478 H830" fill="none" stroke="#08786B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow1)"/>
+<rect x="773.5" y="456" width="45" height="26" rx="4" fill="#F6F9FC" stroke="none" stroke-width="1.7"/>
+<text x="796" y="476" font-size="18" fill="#08786B" class="b" text-anchor="middle">命中</text>
+<path d="M404 522 V562" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<text x="422" y="550" font-size="18" fill="#6A40B5" class="b" text-anchor="start">未命中</text>
+<g>
+<rect x="48" y="565" width="712" height="86" rx="15" fill="#FFFFFF" stroke="#C4D5E1" stroke-width="1.7"/>
+<text x="70" y="599" font-size="23" fill="#122D46" class="b" text-anchor="start">TravelAgent.ask → pending → buildContext</text>
+<text x="70" y="630" font-size="20" fill="#405B70" class="" text-anchor="start">授权与开关通过后，组装问题、最近 8 轮、行程与已启用的偏好。</text>
+</g>
+<g>
+<rect x="833" y="565" width="359" height="86" rx="15" fill="#FFF4EB" stroke="#EFC4AA" stroke-width="1.7"/>
+<text x="855" y="599" font-size="23" fill="#A94420" class="b" text-anchor="start">未授权或服务关闭</text>
+<text x="855" y="630" font-size="20" fill="#405B70" class="" text-anchor="start">业务异常 403 / 503 → SSE error。</text>
+</g>
+<path d="M761 608 H830" fill="none" stroke="#A94420" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow4)"/>
+<path d="M404 652 V682" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="685" width="1144" height="88" rx="15" fill="#F4F0FF" stroke="#CCBCEF" stroke-width="1.7"/>
+<text x="70" y="719" font-size="23" fill="#6A40B5" class="b" text-anchor="start">HarnessRunner.run → execute → createAgent</text>
+<text x="70" y="750" font-size="20" fill="#405B70" class="" text-anchor="start">清空默认工具，注册 7 个本地工具，按可用性加载天气 MCP 工具。本轮共用一个 TravelTurn。</text>
+</g>
+<path d="M620 774 V797" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<rect x="48" y="800" width="1144" height="47" rx="11" fill="#6A40B5" stroke="none" stroke-width="1.7"/>
+<text x="68" y="832" font-size="23" fill="white" class="b" text-anchor="start">02   AgentScope 推理与工具循环</text>
+<text x="1168" y="831" font-size="19" fill="white" class="" text-anchor="end">外层最多 6 次模型调用  /  非缓存工具执行最多 8 次</text>
+<path d="M620 848 V869" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="221" y="872" width="798" height="115" rx="15" fill="#F4F0FF" stroke="#CCBCEF" stroke-width="1.7"/>
+<text x="243" y="906" font-size="23" fill="#6A40B5" class="b" text-anchor="start">HarnessAgent.call → ReplyBuffer.onModelCall</text>
+<text x="243" y="937" font-size="20" fill="#405B70" class="" text-anchor="start">每轮重置正文缓冲，由模型选择输出文字还是调用工具。</text>
+<text x="243" y="966" font-size="20" fill="#405B70" class="" text-anchor="start">工具串行执行，TravelTurn.guard 检查调用次数、缓存和失败状态。</text>
+</g>
+<path d="M620 988 V1009 H254 V1037" fill="none" stroke="#6A40B5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow2)"/>
+<path d="M620 988 V1037" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<path d="M620 1009 H986 V1037" fill="none" stroke="#6A40B5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow2)"/>
+<rect x="48" y="1040" width="412" height="227" rx="15" fill="#ECF4FF" stroke="#B2D1F0" stroke-width="1.7"/>
+<text x="69" y="1075" font-size="23" fill="#165CA5" class="b" text-anchor="start">攻略检索  ·  回到模型</text>
+<text x="69" y="1113" font-size="22" fill="#165CA5" class="mono b" text-anchor="start">searchGuide</text>
+<text x="69" y="1145" font-size="19" fill="#405B70" class="" text-anchor="start">Qdrant 召回 → MySQL 核验</text>
+<text x="69" y="1175" font-size="19" fill="#405B70" class="" text-anchor="start">先查 FAQ，再按城市查攻略。</text>
+<text x="69" y="1205" font-size="19" fill="#405B70" class="" text-anchor="start">无资料时按需补查高德地点。</text>
+<text x="69" y="1245" font-size="19" fill="#165CA5" class="b" text-anchor="start">仅此工具将结果交回模型。</text>
+<path d="M47 1155 H18 V929 H218" fill="none" stroke="#165CA5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow3)"/>
+<rect x="491" y="1040" width="258" height="118" rx="15" fill="#FFFFFF" stroke="#C4D5E1" stroke-width="1.7"/>
+<text x="620" y="1076" font-size="22" fill="#122D46" class="b" text-anchor="middle">模型正常结束</text>
+<text x="620" y="1107" font-size="22" fill="#122D46" class="mono b" text-anchor="middle">MODEL_STOP</text>
+<text x="620" y="1136" font-size="19" fill="#405B70" class="" text-anchor="middle">无需再调用工具</text>
+<path d="M620 1159 V1300" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<rect x="780" y="1040" width="412" height="227" rx="15" fill="#F4F0FF" stroke="#CCBCEF" stroke-width="1.7"/>
+<text x="801" y="1075" font-size="23" fill="#6A40B5" class="b" text-anchor="start">直接返回工具  ·  结束外层推理</text>
+<text x="801" y="1107" font-size="21" fill="#6A40B5" class="mono b" text-anchor="start">天气 MCP 工具</text>
+<text x="952" y="1107" font-size="18" fill="#405B70" class="" text-anchor="start">→ 实况、单日或多日预报</text>
+<text x="801" y="1135" font-size="21" fill="#6A40B5" class="mono b" text-anchor="start">placeDetail · searchNearby</text>
+<text x="801" y="1163" font-size="21" fill="#6A40B5" class="mono b" text-anchor="start">queryTransit</text>
+<text x="952" y="1163" font-size="19" fill="#405B70" class="" text-anchor="start">→ 高德官方 MCP</text>
+<text x="801" y="1191" font-size="21" fill="#6A40B5" class="mono b" text-anchor="start">planTrip · quoteBudget</text>
+<text x="801" y="1219" font-size="21" fill="#6A40B5" class="mono b" text-anchor="start">rememberPreference</text>
+<text x="801" y="1245" font-size="22" fill="#6A40B5" class="mono b" text-anchor="start">TOOL_RETURN_DIRECT</text>
+<path d="M986 1268 V1300" fill="none" stroke="#6A40B5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow2)"/>
+<g>
+<rect x="214" y="1303" width="812" height="86" rx="15" fill="#FFFFFF" stroke="#C4D5E1" stroke-width="1.7"/>
+<text x="236" y="1337" font-size="23" fill="#122D46" class="b" text-anchor="start">ReplyBuffer.finish</text>
+<text x="236" y="1368" font-size="20" fill="#405B70" class="" text-anchor="start">只接受上述两种结束原因；最终正文不能为空，长度不能超过 8,000。</text>
+</g>
+<path d="M620 1390 V1414" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<rect x="48" y="1417" width="1144" height="47" rx="11" fill="#08786B" stroke="none" stroke-width="1.7"/>
+<text x="68" y="1449" font-size="23" fill="white" class="b" text-anchor="start">03   校验答复与返回预览</text>
+<text x="1168" y="1448" font-size="19" fill="white" class="" text-anchor="end">Agent → API  /  已建流的结果与错误事件</text>
+<path d="M620 1465 V1488" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="1491" width="712" height="86" rx="15" fill="#FFFFFF" stroke="#C4D5E1" stroke-width="1.7"/>
+<text x="70" y="1525" font-size="23" fill="#122D46" class="b" text-anchor="start">TravelAgent.ask → TravelTurn.result</text>
+<text x="70" y="1556" font-size="20" fill="#405B70" class="" text-anchor="start">若工具执行失败，重新抛出异常；否则检查是否已有预览卡片。</text>
+</g>
+<g>
+<rect x="833" y="1491" width="359" height="86" rx="15" fill="#FFF4EB" stroke="#EFC4AA" stroke-width="1.7"/>
+<text x="855" y="1525" font-size="23" fill="#A94420" class="b" text-anchor="start">执行或校验失败</text>
+<text x="855" y="1556" font-size="20" fill="#405B70" class="" text-anchor="start">不把工具错误伪装成成功答复。</text>
+</g>
+<path d="M761 1534 H830" fill="none" stroke="#A94420" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow4)"/>
+<path d="M404 1578 V1600 H261 V1621" fill="none" stroke="#08786B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow1)"/>
+<path d="M404 1600 H854 V1621" fill="none" stroke="#08786B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow1)"/>
+<g>
+<rect x="48" y="1624" width="428" height="111" rx="15" fill="#EAF9F5" stroke="#98D8C6" stroke-width="1.7"/>
+<text x="70" y="1658" font-size="23" fill="#08786B" class="b" text-anchor="start">有预览卡片  ·  采用工具的 Reply</text>
+<text x="70" y="1689" font-size="20" fill="#405B70" class="" text-anchor="start">行程、改程、追问、账单或偏好。</text>
+<text x="70" y="1718" font-size="20" fill="#405B70" class="" text-anchor="start">模型不能重写工具已核算的结果。</text>
+</g>
+<g>
+<rect x="506" y="1624" width="686" height="111" rx="15" fill="#EAF9F5" stroke="#98D8C6" stroke-width="1.7"/>
+<text x="528" y="1658" font-size="23" fill="#08786B" class="b" text-anchor="start">无预览卡片  ·  TravelAgent.resolveQueryReply</text>
+<text x="528" y="1689" font-size="20" fill="#405B70" class="" text-anchor="start">依次检查天气、地点和攻略证据，再处理普通文本。</text>
+<text x="528" y="1718" font-size="20" fill="#405B70" class="" text-anchor="start">检索过但没有证据时，返回未命中提示。</text>
+</g>
+<path d="M261 1736 V1768" fill="none" stroke="#08786B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow1)"/>
+<path d="M854 1736 V1768" fill="none" stroke="#08786B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow1)"/>
+<g>
+<rect x="48" y="1771" width="1144" height="86" rx="15" fill="#EAF9F5" stroke="#98D8C6" stroke-width="1.7"/>
+<text x="70" y="1805" font-size="23" fill="#08786B" class="b" text-anchor="start">发送 delta → 返回 Answer</text>
+<text x="70" y="1836" font-size="20" fill="#405B70" class="" text-anchor="start">核验后才输出正文。分片与最终文字一致时回放，否则整段发送；精确 FAQ 直接发送原文。</text>
+</g>
+<path d="M1193 478 H1240 V1814 H1195" fill="none" stroke="#08786B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow1)"/>
+<g transform="translate(1240 1166) rotate(90)">
+<rect x="-153" y="-18" width="306" height="36" rx="5" fill="#F6F9FC" stroke="none" stroke-width="1.7"/>
+<text x="0" y="7" font-size="19" fill="#08786B" class="b" text-anchor="middle">精确 FAQ 直达 · 无需模型推理</text>
+</g>
+<path d="M620 1858 V1888" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="1891" width="1144" height="85" rx="15" fill="#ECF4FF" stroke="#B2D1F0" stroke-width="1.7"/>
+<text x="70" y="1925" font-size="23" fill="#165CA5" class="b" text-anchor="start">VisitorApplicationServiceImpl.preview → PreviewStore.add</text>
+<text x="70" y="1956" font-size="20" fill="#405B70" class="" text-anchor="start">复核账号与工作区版本，再将回答暂存 5 分钟，生成 previewId。此请求不写入会话消息。</text>
+</g>
+<path d="M620 1977 V1994 H348 V2011" fill="none" stroke="#08786B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow1)"/>
+<path d="M620 1994 H923 V2011" fill="none" stroke="#A94420" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow4)"/>
+<g>
+<rect x="48" y="2014" width="586" height="91" rx="15" fill="#EAF9F5" stroke="#98D8C6" stroke-width="1.7"/>
+<text x="70" y="2048" font-size="23" fill="#08786B" class="b" text-anchor="start">成功  ·  ChatStream.reply → 发送 reply</text>
+<text x="70" y="2079" font-size="20" fill="#405B70" class="" text-anchor="start">发送 Result.success，包含 previewId 和完整 reply。</text>
+</g>
+<g>
+<rect x="664" y="2014" width="528" height="91" rx="15" fill="#FFF4EB" stroke="#EFC4AA" stroke-width="1.7"/>
+<text x="686" y="2048" font-size="23" fill="#A94420" class="b" text-anchor="start">建流后任一步骤失败  ·  error</text>
+<text x="686" y="2079" font-size="20" fill="#405B70" class="" text-anchor="start">能写入时返回错误事件；断连则停止写入。</text>
+</g>
+<text x="620" y="2149" font-size="20" fill="#122D46" class="b" text-anchor="middle">ApiTraceFilter 最终记录 HTTP 状态与耗时，恢复 MDC。流式业务是否成功，以 reply / error 为准。</text>
+</svg>

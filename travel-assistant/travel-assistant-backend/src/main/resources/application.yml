@@ -1,0 +1,38 @@
+server:
+  port: ${TRAVEL_ASSISTANT_SERVER_PORT:8000}
+
+spring:
+  http:
+    converters:
+      preferred-json-mapper: jackson2
+  application:
+    name: travel-assistant-backend
+  profiles:
+    active: dev
+
+# 开发和生产共用绑定规则；连接地址和凭据由各环境注入。
+qdrant:
+  enabled: ${TRAVEL_ASSISTANT_QDRANT_ENABLED:false}
+  url: ${TRAVEL_ASSISTANT_QDRANT_URL:}
+  api-key: ${TRAVEL_ASSISTANT_QDRANT_API_KEY:}
+  faq-collection: ${TRAVEL_ASSISTANT_QDRANT_FAQ_COLLECTION:travel_faq}
+  document-collection: ${TRAVEL_ASSISTANT_QDRANT_DOCUMENT_COLLECTION:travel_document_chunk}
+  vector-size: ${TRAVEL_ASSISTANT_QDRANT_VECTOR_SIZE:1024}
+  distance: ${TRAVEL_ASSISTANT_QDRANT_DISTANCE:Cosine}
+
+logging:
+  config: classpath:logback.xml
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+    shutdown:
+      # 替代已过期的 enabled，Spring Boot 3.5+ 使用 access 控制
+      # none=禁用 read-only=只读 unrestricted=允许调用（含 POST 关机）
+      access: none
+

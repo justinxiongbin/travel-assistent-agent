@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.travel.TravelSensitiveWordDAO">
+
+    <sql id="queryWhereSql">
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="idList != null and idList.size() > 0">
+            and id in
+            <foreach collection="idList" open="(" close=")"
+                     separator="," item="item">
+                #{item}
+            </foreach>
+        </if>
+        <if test="isDelete != null">
+            and is_delete = #{isDelete}
+        </if>
+        <if test="word != null and word != ''">
+            and `word` = #{word}
+        </if>
+        <if test="status != null">
+            and `status` = #{status}
+        </if>
+    </sql>
+
+    <sql id="queryOrderBySql">
+        order by id desc
+    </sql>
+
+    <select id="queryList" parameterType="TravelSensitiveWordQuery" resultType="TravelSensitiveWordDO">
+        select `id`, `word`, `remark`, `status`, `create_by`, `update_by`, `create_at`, `update_at` from `travel_sensitive_word`
+        <where>
+            <include refid="queryWhereSql" />
+        </where>
+        <include refid="queryOrderBySql" />
+    </select>
+
+    <select id="queryCount" parameterType="TravelSensitiveWordQuery" resultType="java.lang.Integer">
+        select count(*) from `travel_sensitive_word`
+        <where>
+            <include refid="queryWhereSql" />
+        </where>
+    </select>
+
+    <select id="queryForPage" parameterType="TravelSensitiveWordQuery" resultType="TravelSensitiveWordDO">
+        select `id`, `word`, `remark`, `status`, `create_by`, `update_by`, `create_at`, `update_at` from `travel_sensitive_word`
+        <where>
+            <include refid="queryWhereSql" />
+        </where>
+        <include refid="queryOrderBySql" />
+        limit #{startRow}, #{pageSize}
+    </select>
+
+    <select id="queryById" resultType="TravelSensitiveWordDO">
+        select `id`, `word`, `remark`, `status`, `create_by`, `update_by`, `create_at`, `update_at` from `travel_sensitive_word`
+        where id = #{id} and is_delete = 0
+    </select>
+
+    <insert id="insert" parameterType="TravelSensitiveWordDO" keyProperty="id" useGeneratedKeys="true">
+        insert into `travel_sensitive_word`(`word`, `remark`, `create_by`, `update_by`, `create_at`, `update_at`, `is_delete`)
+        values(#{word}, #{remark}, #{createBy}, #{updateBy}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+    </insert>
+
+    <update id="updateById" parameterType="TravelSensitiveWordDO">
+        update `travel_sensitive_word`
+        <set>
+            <if test="word != null">
+                `word` = #{word},
+            </if>
+            <if test="remark != null">
+                `remark` = #{remark},
+            </if>
+            `update_by` = #{updateBy},
+        </set>
+        where id = #{id}
+          and `is_delete` = 0
+    </update>
+
+    <update id="deleteByIds" parameterType="TravelSensitiveWordQuery">
+        update `travel_sensitive_word` set `is_delete` = 1, `update_by` = #{updateBy}
+        <where>
+            `is_delete` = 0 and
+            <choose>
+                <when test="idList != null and idList.size() > 0">
+                    id in
+                    <foreach collection="idList" open="(" close=")"
+                             separator="," item="item">
+                        #{item}
+                    </foreach>
+                </when>
+                <otherwise>
+                    1 = 0
+                </otherwise>
+            </choose>
+        </where>
+    </update>
+
+</mapper>

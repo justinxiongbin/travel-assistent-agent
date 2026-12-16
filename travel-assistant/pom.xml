@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.0.10</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.yq.travel</groupId>
+    <artifactId>travel-assistant-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>travel-assistant-parent</name>
+
+    <modules>
+        <module>travel-assistant-biz</module>
+        <module>travel-assistant-backend</module>
+        <module>travel-assistant-agent</module>
+        <module>travel-assistant-api</module>
+        <module>travel-assistant-mcp-server</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <spring-cloud.version>2025.1.5</spring-cloud.version>
+        <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
+        <mybatis-spring-boot.version>4.0.0</mybatis-spring-boot.version>
+        <druid.version>1.2.28</druid.version>
+
+        <httpclient4.version>4.5.14</httpclient4.version>
+        <httpasyncclient4.version>4.1.5</httpasyncclient4.version>
+        <commons-collections4.version>4.5.0</commons-collections4.version>
+        <commons-io.version>2.21.0</commons-io.version>
+        <guava.version>33.4.8-jre</guava.version>
+        <hutool.version>5.8.41</hutool.version>
+        <minio.version>8.5.17</minio.version>
+        <springdoc.version>3.0.3</springdoc.version>
+        <redisson.version>4.5.0</redisson.version>
+        <weixin-java.version>4.7.7.B</weixin-java.version>
+        <xxl-job.version>3.2.0</xxl-job.version>
+        <ip2region.version>2.7.0</ip2region.version>
+        <aliyun-java-sdk-core.version>4.7.6</aliyun-java-sdk-core.version>
+        <fastexcel.version>1.3.0</fastexcel.version>
+        <spring-ai.version>2.0.3</spring-ai.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.mybatis.spring.boot</groupId>
+                <artifactId>mybatis-spring-boot-starter</artifactId>
+                <version>${mybatis-spring-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>druid-spring-boot-4-starter</artifactId>
+                <version>${druid.version}</version>
+            </dependency>
+            <!-- 覆盖 Alibaba BOM 的默认版本，保持 Druid 核心库与 Starter 一致。 -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>druid</artifactId>
+                <version>${druid.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- 默认遵循 Boot BOM；部署到仍使用 MySQL 5.7 的环境时显式选择。 -->
+    <profiles>
+        <profile>
+            <id>mysql57</id>
+            <properties>
+                <mysql.version>8.0.33</mysql.version>
+            </properties>
+        </profile>
+    </profiles>
+</project>

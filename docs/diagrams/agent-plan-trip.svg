@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1708" viewBox="0 0 1280 1708" role="img" aria-labelledby="title desc">
+<title id="title">planTrip 工具与结构化行程编排</title>
+<desc id="desc">当 HarnessAgent 选择 planTrip 工具时，先校验条件和预报，再按改程范围决定是否需要重新查询地点。需要重排时分批调用独立的无工具 HarnessAgent 校验结果，最后核实路线和费用并生成预览。</desc>
+<defs>
+<style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} .mono{font-family:Consolas,"SF Mono",monospace} .b{font-weight:700}</style>
+<marker id="arrow0" orient="auto" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5"><path d="M0 0 L12 6.5 L0 13 Z" fill="#627F93"/></marker>
+<marker id="arrow1" orient="auto" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5"><path d="M0 0 L12 6.5 L0 13 Z" fill="#08786B"/></marker>
+<marker id="arrow2" orient="auto" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5"><path d="M0 0 L12 6.5 L0 13 Z" fill="#6A40B5"/></marker>
+<marker id="arrow3" orient="auto" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5"><path d="M0 0 L12 6.5 L0 13 Z" fill="#165CA5"/></marker>
+<marker id="arrow4" orient="auto" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5"><path d="M0 0 L12 6.5 L0 13 Z" fill="#A94420"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="1708" rx="0" fill="#F6F9FC" stroke="none" stroke-width="1.7"/>
+<rect x="48" y="30" width="7" height="72" rx="3" fill="#6A40B5" stroke="none" stroke-width="1.7"/>
+<text x="76" y="61" font-size="35" fill="#122D46" class="b" text-anchor="start">planTrip 工具内部执行流程</text>
+<text x="76" y="98" font-size="20" fill="#405B70" class="" text-anchor="start">外层 HarnessAgent 选择规划工具后进入此分支。内层 HarnessAgent 只安排候选地点，不注册任何业务工具。</text>
+<text x="1193" y="60" font-size="22" fill="#6A40B5" class="mono b" text-anchor="end">TravelPreviewTools.planTrip</text>
+<rect x="48" y="127" width="1144" height="47" rx="11" fill="#6A40B5" stroke="none" stroke-width="1.7"/>
+<text x="68" y="159" font-size="23" fill="white" class="b" text-anchor="start">01   确定规划条件与改动范围</text>
+<text x="1168" y="158" font-size="19" fill="white" class="" text-anchor="end">TravelTurn.preview → TravelIntent.checked → plan</text>
+<g>
+<rect x="48" y="195" width="712" height="86" rx="15" fill="#FFFFFF" stroke="#C4D5E1" stroke-width="1.7"/>
+<text x="70" y="229" font-size="23" fill="#122D46" class="b" text-anchor="start">合并规划条件  ·  复用本轮的 conditions</text>
+<text x="70" y="260" font-size="20" fill="#405B70" class="" text-anchor="start">沿用 TravelAgent.ask 提取的已确认条件。日期、预算可留空。</text>
+</g>
+<g>
+<rect x="833" y="195" width="359" height="86" rx="15" fill="#ECF4FF" stroke="#B2D1F0" stroke-width="1.7"/>
+<text x="855" y="229" font-size="23" fill="#165CA5" class="b" text-anchor="start">缺目的地、人数或天数</text>
+<text x="855" y="260" font-size="20" fill="#405B70" class="" text-anchor="start">返回追问，保留已知条件。</text>
+</g>
+<path d="M761 238 H830" fill="none" stroke="#165CA5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow3)"/>
+<path d="M404 282 V312" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="315" width="712" height="86" rx="15" fill="#FFFFFF" stroke="#C4D5E1" stroke-width="1.7"/>
+<text x="70" y="349" font-size="23" fill="#122D46" class="b" text-anchor="start">按日期查预报  ·  reports</text>
+<text x="70" y="380" font-size="20" fill="#405B70" class="" text-anchor="start">仅查询含今天在内的 10 天；普通规划缺预报仍可继续。</text>
+</g>
+<g>
+<rect x="833" y="315" width="359" height="86" rx="15" fill="#ECF4FF" stroke="#B2D1F0" stroke-width="1.7"/>
+<text x="855" y="349" font-size="23" fill="#165CA5" class="b" text-anchor="start">仅下雨才改程  ·  onlyIfRain</text>
+<text x="855" y="380" font-size="20" fill="#405B70" class="" text-anchor="start">无有效降雨预报时不改程。</text>
+</g>
+<path d="M761 358 H830" fill="none" stroke="#165CA5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow3)"/>
+<path d="M404 402 V432" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="435" width="712" height="86" rx="15" fill="#F4F0FF" stroke="#CCBCEF" stroke-width="1.7"/>
+<text x="70" y="469" font-size="23" fill="#6A40B5" class="b" text-anchor="start">ItineraryPlanner.build  ·  是否保留全部站点？</text>
+<text x="70" y="500" font-size="20" fill="#405B70" class="" text-anchor="start">局部改程保留修改范围外的活动。天数变化时不能直接复用全程。</text>
+</g>
+<g>
+<rect x="833" y="435" width="359" height="86" rx="15" fill="#EAF9F5" stroke="#98D8C6" stroke-width="1.7"/>
+<text x="855" y="469" font-size="23" fill="#08786B" class="b" text-anchor="start">保留全部  ·  retainAll</text>
+<text x="855" y="500" font-size="20" fill="#405B70" class="" text-anchor="start">沿用原活动和路线，直接重算费用。</text>
+</g>
+<path d="M761 478 H830" fill="none" stroke="#08786B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow1)"/>
+<rect x="778.5" y="456" width="35" height="26" rx="4" fill="#F6F9FC" stroke="none" stroke-width="1.7"/>
+<text x="796" y="476" font-size="18" fill="#08786B" class="b" text-anchor="middle">是</text>
+<path d="M404 522 V558" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<text x="422" y="550" font-size="18" fill="#6A40B5" class="b" text-anchor="start">否</text>
+<g>
+<rect x="48" y="561" width="712" height="86" rx="15" fill="#FFFFFF" stroke="#C4D5E1" stroke-width="1.7"/>
+<text x="70" y="595" font-size="23" fill="#122D46" class="b" text-anchor="start">准备真实候选  ·  maps.resolve → candidates</text>
+<text x="70" y="626" font-size="20" fill="#405B70" class="" text-anchor="start">高德 Web 服务解析城市并搜索地点，按 POI 去重，排除已保留站点。</text>
+</g>
+<g>
+<rect x="833" y="561" width="359" height="86" rx="15" fill="#FFF4EB" stroke="#EFC4AA" stroke-width="1.7"/>
+<text x="855" y="595" font-size="23" fill="#A94420" class="b" text-anchor="start">候选不足  ·  422</text>
+<text x="855" y="626" font-size="20" fill="#405B70" class="" text-anchor="start">无法为每个待编排日分配地点。</text>
+</g>
+<path d="M761 604 H830" fill="none" stroke="#A94420" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow4)"/>
+<path d="M404 648 V671" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<rect x="48" y="674" width="1144" height="47" rx="11" fill="#6A40B5" stroke="none" stroke-width="1.7"/>
+<text x="68" y="706" font-size="23" fill="white" class="b" text-anchor="start">02   分批生成与严格校验</text>
+<text x="1168" y="705" font-size="19" fill="white" class="" text-anchor="end">最多 5 天一批  /  每批独立调用结构化模型</text>
+<path d="M404 722 V741" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="744" width="712" height="86" rx="15" fill="#F4F0FF" stroke="#CCBCEF" stroke-width="1.7"/>
+<text x="70" y="778" font-size="23" fill="#6A40B5" class="b" text-anchor="start">准备本批候选编号和 requiredDays</text>
+<text x="70" y="809" font-size="20" fill="#405B70" class="" text-anchor="start">排除前批选过的地点，给后续每个出游日至少预留一个候选。</text>
+</g>
+<path d="M404 831 V863" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="866" width="712" height="110" rx="15" fill="#F4F0FF" stroke="#CCBCEF" stroke-width="1.7"/>
+<text x="70" y="900" font-size="23" fill="#6A40B5" class="b" text-anchor="start">HarnessRunner.structured → execute</text>
+<text x="70" y="931" font-size="20" fill="#405B70" class="" text-anchor="start">从 Arrangement 生成严格的 JSON Schema。</text>
+<text x="70" y="960" font-size="20" fill="#405B70" class="" text-anchor="start">创建独立 HarnessAgent，禁用工具与流式输出，每次只调用一轮。</text>
+</g>
+<g>
+<rect x="833" y="866" width="359" height="110" rx="15" fill="#ECF4FF" stroke="#B2D1F0" stroke-width="1.7"/>
+<text x="855" y="900" font-size="23" fill="#165CA5" class="b" text-anchor="start">第一次结构或业务校验失败</text>
+<text x="855" y="931" font-size="20" fill="#405B70" class="" text-anchor="start">附纠正提示，重新生成本批。</text>
+<text x="855" y="960" font-size="20" fill="#405B70" class="" text-anchor="start">连接失败和超时不走此重试。</text>
+</g>
+<path d="M832 920 H764" fill="none" stroke="#165CA5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow3)"/>
+<path d="M404 977 V1009" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="1012" width="712" height="110" rx="15" fill="#FFFFFF" stroke="#C4D5E1" stroke-width="1.7"/>
+<text x="70" y="1046" font-size="23" fill="#122D46" class="b" text-anchor="start">反序列化 → ItineraryPlanner.validate</text>
+<text x="70" y="1077" font-size="20" fill="#405B70" class="" text-anchor="start">核对编号、天次、时间冲突、理由和单价。</text>
+<text x="70" y="1106" font-size="20" fill="#405B70" class="" text-anchor="start">已保留活动也计入每日最多 6 站；未知价格不能算成免费。</text>
+</g>
+<g>
+<rect x="833" y="1012" width="359" height="110" rx="15" fill="#FFF4EB" stroke="#EFC4AA" stroke-width="1.7"/>
+<text x="855" y="1046" font-size="23" fill="#A94420" class="b" text-anchor="start">再次不合格  ·  502</text>
+<text x="855" y="1077" font-size="20" fill="#405B70" class="" text-anchor="start">终止本次规划，工具异常交回</text>
+<text x="855" y="1106" font-size="20" fill="#405B70" class="" text-anchor="start">TravelTurn.result 处理。</text>
+</g>
+<path d="M761 1078 H830" fill="none" stroke="#A94420" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow4)"/>
+<path d="M761 1035 H798 V959 H830" fill="none" stroke="#165CA5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow3)"/>
+<path d="M404 1123 V1155" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="1158" width="712" height="86" rx="15" fill="#EAF9F5" stroke="#98D8C6" stroke-width="1.7"/>
+<text x="70" y="1192" font-size="23" fill="#08786B" class="b" text-anchor="start">本批通过  ·  回填高德地点信息</text>
+<text x="70" y="1223" font-size="20" fill="#405B70" class="" text-anchor="start">根据已核验的索引取回名称、地址和坐标，再检查是否还有下一批。</text>
+</g>
+<path d="M47 1200 H18 V787 H45" fill="none" stroke="#6A40B5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow2)"/>
+<text x="66" y="1147" font-size="18" fill="#6A40B5" class="b" text-anchor="start">还有下一批：回到批次准备</text>
+<path d="M404 1245 V1281" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<text x="423" y="1273" font-size="18" fill="#08786B" class="b" text-anchor="start">全部完成</text>
+<g>
+<rect x="48" y="1284" width="712" height="86" rx="15" fill="#FFFFFF" stroke="#C4D5E1" stroke-width="1.7"/>
+<text x="70" y="1318" font-size="23" fill="#122D46" class="b" text-anchor="start">按天排序 → routes 核实相邻路段</text>
+<text x="70" y="1349" font-size="20" fill="#405B70" class="" text-anchor="start">根据已知耗时顺延活动；未核实的路段不虚构距离和时间。</text>
+</g>
+<g>
+<rect x="833" y="1284" width="359" height="86" rx="15" fill="#FFF4EB" stroke="#EFC4AA" stroke-width="1.7"/>
+<text x="855" y="1318" font-size="23" fill="#A94420" class="b" text-anchor="start">时间冲突  ·  422</text>
+<text x="855" y="1349" font-size="20" fill="#405B70" class="" text-anchor="start">若跨日或超出允许时段则终止。</text>
+</g>
+<path d="M761 1327 H830" fill="none" stroke="#A94420" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow4)"/>
+<path d="M404 1371 V1402" fill="none" stroke="#627F93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow0)"/>
+<g>
+<rect x="48" y="1405" width="1144" height="86" rx="15" fill="#EAF9F5" stroke="#98D8C6" stroke-width="1.7"/>
+<text x="70" y="1439" font-size="23" fill="#08786B" class="b" text-anchor="start">计算费用 → 构造 Trip</text>
+<text x="70" y="1470" font-size="20" fill="#405B70" class="" text-anchor="start">按人数、天数和站点核算住宿、餐饮、交通与门票。待核价项目保留未知状态。</text>
+</g>
+<path d="M1193 478 H1240 V1448 H1195" fill="none" stroke="#08786B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow1)"/>
+<g transform="translate(1240 936) rotate(90)">
+<rect x="-153" y="-18" width="306" height="36" rx="5" fill="#F6F9FC" stroke="none" stroke-width="1.7"/>
+<text x="0" y="7" font-size="19" fill="#08786B" class="b" text-anchor="middle">保留全部站点 · 跳过重新编排</text>
+</g>
+<path d="M620 1492 V1523" fill="none" stroke="#08786B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow1)"/>
+<g>
+<rect x="48" y="1526" width="1144" height="90" rx="15" fill="#EAF9F5" stroke="#98D8C6" stroke-width="1.7"/>
+<text x="70" y="1560" font-size="23" fill="#08786B" class="b" text-anchor="start">TravelPreviewTools.summarize → 返回外层 Agent</text>
+<text x="70" y="1591" font-size="20" fill="#405B70" class="" text-anchor="start">新行程返回 PLAN，调整方案返回 CHANGE；没有变化则直接提示。这里只生成预览，不写入行程。</text>
+</g>
+<text x="620" y="1668" font-size="20" fill="#122D46" class="b" text-anchor="middle">追问、无需改程和正常规划都通过 TOOL_RETURN_DIRECT 结束外层推理，再由主流程核验和发送。</text>
+</svg>

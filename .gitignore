@@ -1,0 +1,111 @@
+# Compiled class file
+*.class
+
+# Log file
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files #
+*.jar
+!/travel-assistant/travel-assistant-android/gradle/wrapper/gradle-wrapper.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+
+target
+.settings
+.classpath
+.project
+logs
+node_modules
+*.iml
+*.class
+.idea
+.gitignore
+!/.gitignore
+.springBeans
+.vscode
+.github
+.husksy
+
+# Local frontend build, test reports and overrides
+/travel-assistant/travel-assistant-admin-web/dist/
+/travel-assistant/travel-assistant-admin-web/test-results/
+/travel-assistant/travel-assistant-admin-web/playwright-report/
+/travel-assistant/travel-assistant-admin-web/.env*
+!/travel-assistant/travel-assistant-admin-web/.env.example
+!/travel-assistant/travel-assistant-admin-web/.env.development
+!/travel-assistant/travel-assistant-admin-web/.env.production
+!/travel-assistant/travel-assistant-admin-web/.gitignore
+
+# Local implementation plans, manual test cases and QA notes
+/docs/plans/
+/docs/test-cases/
+/design-qa.md
+/prototypes/admin-scaffold/design-qa.md
+
+# Local test cases (keep application source and shared test setup)
+/travel-assistant/travel-assistant-admin-web/tests/*
+!/travel-assistant/travel-assistant-admin-web/tests/setup.ts
+!/travel-assistant/travel-assistant-admin-web/tests/travel-search-test.spec.ts
+!/travel-assistant/travel-assistant-admin-web/tests/travel-province.spec.ts
+!/travel-assistant/travel-assistant-admin-web/tests/travel-knowledge-page.spec.ts
+!/travel-assistant/travel-assistant-admin-web/tests/travel-knowledge-routes.spec.ts
+!/travel-assistant/travel-assistant-admin-web/tests/workspace-tab-cache.spec.ts
+!/travel-assistant/travel-assistant-admin-web/tests/district-lazy.spec.ts
+/prototypes/admin-scaffold/tests/
+/.agents/skills/*/tests/
+/tools/system-crud/test_*.py
+
+# Test reports and local browser session state
+/test-results/
+/playwright-report/
+/coverage/
+**/playwright/.auth/
+
+# Generated caches and OS metadata
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local environment overrides
+/travel-assistant/travel-assistant-android/.local/
+/travel-assistant/travel-assistant-android/.gradle/
+/travel-assistant/travel-assistant-android/.kotlin/
+/travel-assistant/travel-assistant-android/**/build/
+/travel-assistant/travel-assistant-android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.local
+.env.*.local
+/travel-assistant/*/src/main/resources/application-local.yml
+/travel-assistant/*/src/main/resources/application-local.yaml
+/travel-assistant/*/src/main/resources/application-local.properties
+
+# Local database snapshots and pre-import backups (may contain credentials)
+/docs/database/base-init.sql
+/docs/database/backups/
+/docs/database/**/*.local.sql

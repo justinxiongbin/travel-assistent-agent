@@ -1,0 +1,42 @@
+server:
+  port: ${TRAVEL_ASSISTANT_SERVER_PORT:8000}
+
+spring:
+  application:
+    name: travel-assistant-backend
+  cloud:
+    nacos:
+      server-addr: ${TRAVEL_ASSISTANT_NACOS_SERVER_ADDR:127.0.0.1:8848}
+      discovery:
+        namespace: ${TRAVEL_ASSISTANT_NACOS_NAMESPACE:}
+        username: ${TRAVEL_ASSISTANT_NACOS_USERNAME:}
+        password: ${TRAVEL_ASSISTANT_NACOS_PASSWORD:}
+      config:
+        namespace: ${TRAVEL_ASSISTANT_NACOS_NAMESPACE:}
+        username: ${TRAVEL_ASSISTANT_NACOS_USERNAME:}
+        password: ${TRAVEL_ASSISTANT_NACOS_PASSWORD:}
+  config:
+    import:
+      - nacos:${spring.application.name}-${TRAVEL_ASSISTANT_NACOS_DATA_PROFILE:dev}.yaml?refreshEnabled=true
+      - nacos:datasource.yaml
+      - nacos:redis.yaml
+      - nacos:mybatis.yaml
+      - nacos:sentinel.yaml
+
+logging:
+  config: classpath:logback.xml
+#  level:
+#    com.alibaba.cloud.nacos.configdata: debug
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+    shutdown:
+      # 替代已过期的 enabled，Spring Boot 3.5+ 使用 access 控制
+      # none=禁用 read-only=只读 unrestricted=允许调用（含 POST 关机）
+      access: none
+

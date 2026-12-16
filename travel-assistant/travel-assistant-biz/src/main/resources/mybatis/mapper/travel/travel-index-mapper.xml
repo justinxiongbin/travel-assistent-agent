@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.travel.TravelIndexDAO">
+    <!-- 仅在两张固定业务表上按批次流转，不额外维护任务表。 -->
+    <sql id="owner">
+        <choose><when test="document">travel_document</when><otherwise>travel_faq</otherwise></choose>
+    </sql>
+
+    <sql id="enabled">
+        is_delete = 0 and status = 0 and update_by &gt; 0
+        <if test="document">
+            and exists (
+                select 1 from travel_knowledge_base k
+                where k.id = travel_document.knowledge_base_id and k.is_delete = 0 and k.status = 0
+            )
+        </if>
+    </sql>
+
+    <sql id="current">
+        id = #{job.id} and index_revision = #{job.indexRevision}
+    </sql>
+
+    <sql id="inProgress">
+        <choose><when test="document">index_state in (1,2,3)</when><otherwise>index_state = 1</otherwise></choose>
+    </sql>
+
+    <sql id="ready">
+        <choose><when test="document">index_state = 4</when><otherwise>index_state = 2</otherwise></choose>
+    </sql>
+
+    <sql id="reset">
+        index_revision = index_revision + 1, index_state = 0, failure_reason = null
+        <if test="document">, progress_percent = 0</if>
+    </sql>
+
+    <select id="pending" resultType="TravelIndexJobDO">
+        select id, index_revision, update_by from <include refid="owner"/>
+        where index_state = 0 and <include refid="enabled"/>
+        order by update_at, id limit 3
+    </select>
+
+    <update id="claim">
+        update <include refid="owner"/>
+        set index_state = 1, failure_reason = null <if test="document">, progress_percent = 5</if>
+        where <include refid="current"/> and update_by = #{job.updateBy}
+          and index_state = 0 and <include refid="enabled"/>
+    </update>
+
+    <select id="active" resultType="boolean">
+        select count(*) from <include refid="owner"/>
+        where <include refid="current"/> and <include refid="enabled"/> and <include refid="inProgress"/>
+    </select>
+
+    <select id="stillCurrent" resultType="boolean">
+        select count(*) from <include refid="owner"/>
+        where <include refid="current"/> and is_delete = 0
+    </select>
+
+    <update id="progress">
+        update <include refid="owner"/>
+        set index_state = #{state}, failure_reason = #{reason}, update_at = current_timestamp
+        <if test="document">, progress_percent = #{percent}</if>
+        where <include refid="current"/> and <include refid="inProgress"/> and <include refid="enabled"/>
+    </update>
+
+    <!-- 失去有效性或进程重启后，换批次再处理，旧任务写回条件永远不再成立。 -->
+    <update id="release">
+        update <include refid="owner"/> set <include refid="reset"/>
+        where <include refid="current"/> and is_delete = 0 and <include refid="inProgress"/>
+    </update>
+
+    <update id="recover">
+        update <include refid="owner"/> set <include refid="reset"/>
+        where is_delete = 0 and update_by &gt; 0 and <include refid="inProgress"/>
+          and update_at &lt; timestampadd(minute, -15, current_timestamp)
+    </update>
+
+    <select id="deleted" resultType="long">
+        select id from <include refid="owner"/> where is_delete = 1 and update_by &gt; 0 and index_state != 0
+        order by update_at, id limit 10
+    </select>
+
+    <update id="markClean">
+        update <include refid="owner"/> set index_state = 0, failure_reason = null
+        where id = #{id} and is_delete = 1
+    </update>
+
+    <insert id="insertChunks">
+        insert into travel_document_chunk
+            (document_id, index_revision, chunk_no, content, source_locator, create_by, update_by)
+        values
+        <foreach collection="chunks" item="chunk" separator=",">
+            (#{job.id}, #{job.indexRevision}, #{chunk.chunkNo}, #{chunk.content}, #{chunk.sourceLocator},
+             #{job.updateBy}, #{job.updateBy})
+        </foreach>
+    </insert>
+
+    <select id="chunks" resultType="TravelDocumentChunkDO">
+        select id, chunk_no, content, source_locator from travel_document_chunk
+        where document_id = #{job.id} and index_revision = #{job.indexRevision} order by chunk_no
+    </select>
+
+    <delete id="removeOldChunks">
+        delete from travel_document_chunk
+        where document_id = #{id} and index_revision &lt; #{beforeRevision}
+    </delete>
+
+    <select id="nextReady" resultType="TravelIndexJobDO">
+        select id, index_revision, update_by from <include refid="owner"/>
+        where id &gt; #{after} and <include refid="ready"/> and <include refid="enabled"/>
+        order by id limit 1
+    </select>
+
+    <update id="requeueMissing">
+        update <include refid="owner"/> set <include refid="reset"/>
+        where <include refid="current"/> and <include refid="ready"/> and <include refid="enabled"/>
+    </update>
+</mapper>

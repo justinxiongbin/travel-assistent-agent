@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.operation.HealthTipDAO">
+
+	<sql id="queryWhereSql">
+		<if test="id != null">
+			and id = #{id}
+		</if>
+		<if test="keywords !=null and keywords!=''">
+			and summary like concat('%',#{keywords},'%')
+		</if>
+		<if test="content != null and content != ''">
+			and content like concat('%',#{content},'%')
+		</if>
+		<if test="summary != null and summary != ''">
+			and summary like concat('%',#{summary},'%')
+		</if>
+		<if test="publishStatus != null">
+			and publish_status = #{publishStatus}
+		</if>
+		<if test="publishTime != null">
+			and publish_time = #{publishTime}
+		</if>
+		<if test="isDelete != null">
+			and is_delete = #{isDelete}
+		</if>
+		<if test="idList != null and idList.size() > 0">
+			 and id in
+			 <foreach collection="idList" open="(" close=")"
+					separator="," item="item">
+			   #{item}
+			 </foreach>
+		</if>
+	</sql>
+
+	<sql id="queryOrderBySql">
+		<if test="orderByFields != null">
+			order by ${orderByFields}
+		</if>
+	</sql>
+
+	<select id="queryList" parameterType="HealthTipQuery" resultType="HealthTipDO">
+		select * from health_tip
+		<where>
+			<include refid="queryWhereSql" />
+		</where>
+		<include refid="queryOrderBySql"></include>
+	</select>
+
+	<select id="queryCount" parameterType="HealthTipQuery" resultType="java.lang.Integer">
+		select count(*) from health_tip
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+	</select>
+
+	<select id="queryForPage" parameterType="HealthTipQuery" resultType="HealthTipDO">
+		select * from health_tip
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+		<include refid="queryOrderBySql"></include>
+		limit #{startRow}, #{pageSize}
+	</select>
+
+	<insert id="insert" parameterType="HealthTipDO" keyProperty="id">
+		insert into health_tip(summary, content, publish_status, publish_time, create_by, create_at, update_by, update_at, is_delete)
+		values(#{summary}, #{content}, #{publishStatus}, #{publishTime}, #{createBy}, now(), #{createBy}, now(), 0)
+	</insert>
+
+	<update id="updateById" parameterType="HealthTipDO">
+		update health_tip
+		<set>
+			<if test="summary != null and summary != ''">
+				summary = #{summary},
+			</if>
+			<if test="content != null and content != ''">
+				content = #{content},
+			</if>
+			<if test="publishStatus != null">
+				publish_status = #{publishStatus},
+				<if test="publishStatus == 1">
+					publish_time = now(),
+				</if>
+			</if>
+			<if test="updateBy != null">
+				update_by = #{updateBy},
+			</if>
+			<if test="isDelete != null">
+				is_delete = #{isDelete},
+			</if>
+			update_at = now()
+		</set>
+		where id = #{id}
+	</update>
+
+	<update id="deleteById" parameterType="HealthTipDO">
+		update health_tip
+		set is_delete = 1,
+			update_at = now(),
+			update_by = #{updateBy}
+		where id = #{id}
+	</update>
+
+</mapper>

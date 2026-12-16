@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--scan : 当此属性设置为true时，配置文件如果发生改变，将会被重新加载，默认值为true-->
+<configuration scan="false" scanPeriod="60 seconds" debug="false">
+
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <!--定义日志文件的存储路径 -->
+    <property name="LOG_PATH" value="logs/"/>
+    <property name="FILE_NAME" value="travel-assistant-backend"/>
+
+    <!-- 控制台 appender -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <appender name="INFO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/${FILE_NAME}-info.log</file> <!-- 正在记录的日志文件的路径及文件名 -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/%d{yyyy-MM}/${FILE_NAME}-info-%d{yyyy-MM-dd}-%i.log</fileNamePattern>
+            <maxFileSize>500MB</maxFileSize>  <!--单个文件最大-->
+            <maxHistory>10</maxHistory>       <!--保留30天的日志-->
+        </rollingPolicy>
+        <append>true</append> <!-- 追加方式记录日志 -->
+        <!-- 日志文件的格式 -->
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+        <!-- 此日志文件只记录info级别的 -->
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>INFO</level> <!-- 过滤的级别 -->
+            <onMatch>ACCEPT</onMatch>  <!-- 匹配时的操作：接收（记录） -->
+            <onMismatch>DENY</onMismatch> <!-- 不匹配时的操作：拒绝（不记录） -->
+        </filter>
+    </appender>
+
+    <appender name="ERROR" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/${FILE_NAME}-error.log</file> <!-- 正在记录的日志文件的路径及文件名 -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- 归档的日志文件的路径，%d{yyyy-MM-dd}指定日期格式，%i指定索引 -->
+            <fileNamePattern>${LOG_PATH}/%d{yyyy-MM}/${FILE_NAME}-error-%d{yyyy-MM-dd}-%i.log</fileNamePattern>
+            <maxFileSize>200MB</maxFileSize>
+            <maxHistory>10</maxHistory>
+        </rollingPolicy>
+        <append>true</append> <!-- 追加方式记录日志 -->
+        <!-- 日志文件的格式 -->
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+        <!-- 此日志文件只记录error级别的 -->
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>ERROR</level> <!-- 过滤的级别 -->
+            <onMatch>ACCEPT</onMatch> <!-- 匹配时的操作：接收（记录） -->
+            <onMismatch>DENY</onMismatch> <!-- 不匹配时的操作：拒绝（不记录） -->
+        </filter>
+    </appender>
+
+    <!-- 系统模块日志级别控制 -->
+    <logger name="com.yq.travel" level="info"/>
+    <!-- MyBatis SQL 执行日志：将 Mapper 包设为 DEBUG 可打印 SQL 及参数 -->
+<!--    <logger name="com.yq.travel.dao" level="debug"/>-->
+    <!-- Spring日志级别控制 -->
+    <logger name="org.springframework" level="warn"/>
+
+    <root level="info">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="INFO"/>
+        <appender-ref ref="ERROR"/>
+    </root>
+
+</configuration>

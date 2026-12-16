@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.visitor.VisitorAccountDAO">
+    <select id="findByName" resultType="com.yq.travel.entity.domain.visitor.VisitorAccountDO">
+        SELECT id, username, password_hash AS passwordHash, status, session_epoch AS sessionEpoch
+        <if test="lock">, nickname, avatar</if>
+        FROM travel_user
+        WHERE username = #{username} AND is_delete = 0 AND password_hash &lt;&gt; '!guest'
+        <if test="lock">FOR UPDATE</if>
+    </select>
+
+    <insert id="insertAccount" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO travel_user (username, password_hash, nickname, update_actor_type)
+        VALUES (#{username}, #{passwordHash}, #{nickname}, 1)
+    </insert>
+    <update id="setCreator">
+        UPDATE travel_user SET create_by = id, update_by = id
+        WHERE id = #{userId} AND create_by IS NULL AND update_by IS NULL
+    </update>
+
+    <delete id="deleteExpired">
+        DELETE FROM travel_user_session
+        WHERE user_id = #{userId} AND expires_at &lt;= CURRENT_TIMESTAMP
+    </delete>
+    <insert id="issueToken">
+        INSERT INTO travel_user_session (token_hash, user_id, session_epoch, expires_at)
+        VALUES (#{tokenHash}, #{userId}, #{epoch}, TIMESTAMPADD(DAY, 30, CURRENT_TIMESTAMP))
+    </insert>
+    <select id="authenticate" resultType="com.yq.travel.entity.domain.visitor.VisitorAccountDO">
+        SELECT u.id, u.username, u.nickname, u.avatar, u.workspace_version AS workspaceVersion,
+               u.active_chat AS activeChat, u.memory_enabled AS memoryEnabled
+        FROM travel_user u
+        JOIN travel_user_session s ON s.user_id = u.id AND s.session_epoch = u.session_epoch
+        WHERE s.token_hash = #{tokenHash} AND s.expires_at &gt; CURRENT_TIMESTAMP
+          AND u.status = 0 AND u.is_delete = 0 AND u.password_hash &lt;&gt; '!guest'
+        <if test="lock">FOR UPDATE</if>
+    </select>
+    <delete id="revokeToken">
+        DELETE FROM travel_user_session WHERE token_hash = #{tokenHash}
+    </delete>
+</mapper>

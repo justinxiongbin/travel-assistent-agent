@@ -1,0 +1,55 @@
+{
+  "checkedAt": "2026-12-13",
+  "sensitiveWords": [
+    {
+      "word": "保单客户专享旅游补贴",
+      "remark": "保险旅游招徕，仅作人工复核提示，不代表自动判定。来源：https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/jiaodianxinwen/202607/t20260714_966526.html",
+      "source": "https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/jiaodianxinwen/202607/t20260714_966526.html"
+    },
+    {
+      "word": "保险公司免费旅游",
+      "remark": "保险旅游招徕，仅作人工复核提示，不代表自动判定。来源：https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/jiaodianxinwen/202607/t20260714_966526.html",
+      "source": "https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/jiaodianxinwen/202607/t20260714_966526.html"
+    },
+    {
+      "word": "锁车闭门",
+      "remark": "强迫购物风险，仅作人工复核提示，不代表自动判定。来源：https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/jiaodianxinwen/202607/t20260714_966526.html",
+      "source": "https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/jiaodianxinwen/202607/t20260714_966526.html"
+    },
+    {
+      "word": "扣留证件",
+      "remark": "强迫购物风险，仅作人工复核提示，不代表自动判定。来源：https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/jiaodianxinwen/202607/t20260714_966526.html",
+      "source": "https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/jiaodianxinwen/202607/t20260714_966526.html"
+    },
+    {
+      "word": "甩团",
+      "remark": "旅游履约风险，仅作人工复核提示，不代表自动判定。来源：https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/jiaodianxinwen/202607/t20260714_966526.html",
+      "source": "https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/jiaodianxinwen/202607/t20260714_966526.html"
+    },
+    {
+      "word": "开启屏幕共享",
+      "remark": "机票退改签风险，仅作人工复核提示，不代表自动判定。来源：https://www.zjwx.gov.cn/col/col1673578/art/2026/art_5bb7e1d35f9b4769a8ec2795cedb5411.html",
+      "source": "https://www.zjwx.gov.cn/col/col1673578/art/2026/art_5bb7e1d35f9b4769a8ec2795cedb5411.html"
+    },
+    {
+      "word": "资金验证",
+      "remark": "退改签付款诱导，仅作人工复核提示，不代表自动判定。来源：https://www.zjwx.gov.cn/col/col1673578/art/2026/art_5bb7e1d35f9b4769a8ec2795cedb5411.html",
+      "source": "https://www.zjwx.gov.cn/col/col1673578/art/2026/art_5bb7e1d35f9b4769a8ec2795cedb5411.html"
+    },
+    {
+      "word": "安全账户",
+      "remark": "退改签转账诱导，仅作人工复核提示，不代表自动判定。来源：https://www.zjwx.gov.cn/col/col1673578/art/2026/art_5bb7e1d35f9b4769a8ec2795cedb5411.html",
+      "source": "https://www.zjwx.gov.cn/col/col1673578/art/2026/art_5bb7e1d35f9b4769a8ec2795cedb5411.html"
+    },
+    {
+      "word": "开通企业收款权限",
+      "remark": "航班理赔风险，仅作人工复核提示，不代表自动判定。来源：https://gat.fujian.gov.cn/ztzl/fjjffpzxrx/yjxx/202402/t20240222_6398119.htm",
+      "source": "https://gat.fujian.gov.cn/ztzl/fjjffpzxrx/yjxx/202402/t20240222_6398119.htm"
+    },
+    {
+      "word": "领取理赔金",
+      "remark": "航班理赔诱导，仅作人工复核提示，不代表自动判定。来源：https://gat.fujian.gov.cn/ztzl/fjjffpzxrx/yjxx/202402/t20240222_6398119.htm",
+      "source": "https://gat.fujian.gov.cn/ztzl/fjjffpzxrx/yjxx/202402/t20240222_6398119.htm"
+    }
+  ]
+}

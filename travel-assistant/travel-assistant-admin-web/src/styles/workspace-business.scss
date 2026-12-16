@@ -1,0 +1,306 @@
+/* 业务正文沿用首页的浅蓝层次；导航、首页和登录不依赖本文件的样式。 */
+:root {
+  --workspace-business-band: linear-gradient(110deg, #fcfeff 23%, #edf4ff);
+  --workspace-business-head: #edf3fc;
+  --workspace-business-edge: #e0e9f7;
+  --workspace-business-footer: #f5f9ff;
+  --workspace-business-panel-shadow: 0 3px 12px rgb(60 84 139 / 4%);
+  --workspace-business-popup-shadow: 0 16px 48px rgb(30 52 95 / 18%);
+  --workspace-warning-fill: #fff4df;
+  --workspace-warning-ink: #8c5007;
+}
+
+html.dark {
+  --workspace-business-band: linear-gradient(
+    110deg,
+    var(--workspace-surface) 23%,
+    var(--workspace-feature-end)
+  );
+  --workspace-business-head: var(--workspace-subtle);
+  --workspace-business-edge: var(--workspace-line);
+  --workspace-business-footer: var(--workspace-subtle);
+  --workspace-business-panel-shadow: none;
+  --workspace-business-popup-shadow: var(--el-box-shadow-dark);
+  --workspace-warning-fill: #3b3024;
+  --workspace-warning-ink: #f0bf79;
+}
+
+.app-main {
+  :is(.filter-section, .workspace-query-card) {
+    --el-card-bg-color: var(--workspace-surface);
+    --el-card-border-color: var(--workspace-business-edge);
+    --el-card-border-radius: var(--workspace-radius);
+
+    background-image: var(--workspace-business-band);
+    border-color: var(--workspace-business-edge);
+    box-shadow: var(--workspace-business-panel-shadow);
+  }
+
+  .filter-section:has(+ .table-section.el-card) {
+    border-bottom: 1px solid var(--workspace-business-edge);
+    box-shadow: none;
+  }
+
+  .table-section.el-card {
+    --el-card-border-color: var(--workspace-business-edge);
+
+    box-shadow: var(--workspace-business-panel-shadow);
+  }
+
+  .vxe-table {
+    --vxe-table-header-background-color: var(--workspace-business-head);
+    --vxe-table-header-font-color: var(--workspace-table-heading);
+  }
+
+  .vxe-grid--form-wrapper .vxe-form {
+    background-image: var(--workspace-business-band);
+    border: 1px solid var(--workspace-business-edge);
+    border-radius: var(--workspace-radius);
+    box-shadow: var(--workspace-business-panel-shadow);
+  }
+}
+
+:is(.app-main, .workspace-business-dialog) .el-table {
+  --el-table-header-bg-color: var(--workspace-business-head);
+  --el-table-header-text-color: var(--workspace-table-heading);
+
+  border-radius: var(--workspace-field-radius);
+
+  th.el-table__cell {
+    font-weight: 650;
+    border-bottom-color: var(--workspace-business-edge);
+  }
+
+  // 浅底标签使用独立文字色，避免把按钮填充色直接用作小字号文字。
+  .el-tag--light {
+    &.el-tag--success {
+      --el-tag-text-color: var(--workspace-status-on-ink);
+      --el-tag-bg-color: var(--workspace-status-on);
+    }
+
+    &.el-tag--info {
+      --el-tag-text-color: var(--workspace-status-off-ink);
+      --el-tag-bg-color: var(--workspace-status-off);
+    }
+
+    &.el-tag--warning {
+      --el-tag-text-color: var(--workspace-warning-ink);
+      --el-tag-bg-color: var(--workspace-warning-fill);
+    }
+
+    &.el-tag--danger {
+      --el-tag-text-color: var(--workspace-danger-ink);
+      --el-tag-bg-color: var(--workspace-danger-fill);
+    }
+
+    &.el-tag--primary {
+      --el-tag-text-color: var(--workspace-accent-ink);
+      --el-tag-bg-color: var(--workspace-tint);
+    }
+  }
+
+  .workspace-action-column .el-button.is-link:not(.is-disabled) {
+    &:is(.el-button--info, .el-button--success, .el-button--warning) {
+      --el-button-text-color: var(--workspace-text);
+      --el-button-hover-link-text-color: var(--workspace-accent-ink);
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+.el-table .workspace-action-column > .cell,
+.vxe-table .workspace-action-column > .vxe-cell {
+  white-space: nowrap;
+}
+
+/* 只改按钮外观，不改按钮类型、尺寸档位及操作顺序。 */
+html:has(.layout-wrapper) :is(.app-main, .workspace-business-dialog, .el-message-box) {
+  .el-switch__label.is-active {
+    color: var(--workspace-accent-ink);
+  }
+
+  .el-button:not(.is-link, .is-text, .is-circle, .is-round) {
+    font-family: inherit;
+    font-weight: 650;
+    border-radius: var(--workspace-field-radius);
+
+    &:not(
+      .el-button--primary,
+      .el-button--success,
+      .el-button--warning,
+      .el-button--danger,
+      .el-button--info,
+      .el-button--text
+    ) {
+      --el-button-bg-color: var(--workspace-surface);
+      --el-button-text-color: var(--workspace-text);
+      --el-button-border-color: var(--workspace-control-line);
+      --el-button-hover-bg-color: var(--workspace-business-footer);
+      --el-button-hover-text-color: var(--workspace-accent-ink);
+      --el-button-hover-border-color: var(--workspace-selection-line);
+    }
+
+    &.el-button--primary:not(.is-plain, .is-disabled) {
+      --el-button-bg-color: var(--el-color-primary);
+      --el-button-border-color: var(--el-color-primary);
+      --el-button-text-color: #fff;
+      --el-button-hover-bg-color: var(--el-color-primary-dark-2);
+      --el-button-hover-border-color: var(--el-color-primary-dark-2);
+      --el-button-hover-text-color: #fff;
+      --el-button-active-bg-color: var(--el-color-primary-dark-2);
+      --el-button-active-border-color: var(--el-color-primary-dark-2);
+      --el-button-active-color: #fff;
+    }
+
+    &.el-button--success {
+      --business-button-fill: var(--workspace-status-on);
+      --business-button-ink: var(--workspace-status-on-ink);
+      --business-button-edge: color-mix(
+        in srgb,
+        var(--workspace-status-on) 85%,
+        var(--workspace-status-on-ink)
+      );
+    }
+
+    &.el-button--danger {
+      --business-button-fill: var(--workspace-danger-fill);
+      --business-button-ink: var(--workspace-danger-ink);
+      --business-button-edge: var(--workspace-danger-line);
+    }
+
+    &:is(.el-button--success, .el-button--danger):not(.is-plain, .is-disabled) {
+      --el-button-bg-color: var(--business-button-fill);
+      --el-button-text-color: var(--business-button-ink);
+      --el-button-border-color: var(--business-button-edge);
+      --el-button-hover-bg-color: color-mix(
+        in srgb,
+        var(--business-button-fill) 92%,
+        var(--business-button-ink)
+      );
+      --el-button-hover-text-color: var(--business-button-ink);
+      --el-button-hover-border-color: var(--business-button-edge);
+      --el-button-active-bg-color: var(--el-button-hover-bg-color);
+      --el-button-active-border-color: var(--business-button-edge);
+      --el-button-active-color: var(--business-button-ink);
+    }
+
+    &.is-disabled {
+      --el-button-disabled-bg-color: var(--workspace-subtle);
+      --el-button-disabled-border-color: var(--workspace-business-edge);
+      --el-button-disabled-text-color: var(--el-text-color-disabled);
+    }
+  }
+
+  .search-buttons .el-button.el-button--primary:not(.is-plain, .is-disabled) {
+    --el-button-bg-color: var(--workspace-tint);
+    --el-button-border-color: var(--workspace-selection-line);
+    --el-button-text-color: var(--workspace-accent-ink);
+    --el-button-hover-bg-color: color-mix(
+      in srgb,
+      var(--workspace-tint) 91%,
+      var(--el-color-primary)
+    );
+    --el-button-hover-border-color: var(--workspace-accent-ink);
+    --el-button-hover-text-color: var(--workspace-accent-ink);
+    --el-button-active-bg-color: var(--el-button-hover-bg-color);
+    --el-button-active-border-color: var(--workspace-accent-ink);
+    --el-button-active-color: var(--workspace-accent-ink);
+
+    box-shadow: none;
+  }
+
+  .el-button--danger.is-link:not(.is-disabled) {
+    --el-button-text-color: var(--workspace-danger-ink);
+    --el-button-hover-link-text-color: color-mix(
+      in srgb,
+      var(--workspace-danger-ink) 82%,
+      var(--workspace-ink)
+    );
+    --el-button-active-color: var(--el-button-hover-link-text-color);
+  }
+}
+
+.app-main .vxe-button.type--button {
+  border-radius: var(--workspace-field-radius);
+}
+
+/* 页面内弹层以及显式标记的 body 弹层。设置抽屉、菜单搜索不在这组里。 */
+:is(.app-main .el-dialog, .workspace-business-dialog.el-dialog) {
+  --el-dialog-padding-primary: 0px;
+  --el-dialog-box-shadow: var(--workspace-business-popup-shadow);
+
+  border-color: var(--workspace-business-edge);
+
+  &:not(.is-fullscreen) > .el-dialog__header {
+    border-radius: calc(var(--workspace-dialog-radius) - 1px)
+      calc(var(--workspace-dialog-radius) - 1px) 0 0;
+  }
+
+  &:not(.is-fullscreen) > .el-dialog__footer {
+    border-radius: 0 0 calc(var(--workspace-dialog-radius) - 1px)
+      calc(var(--workspace-dialog-radius) - 1px);
+  }
+
+  > .el-dialog__header.show-close {
+    padding-inline-end: 52px;
+  }
+}
+
+:is(.app-main .el-drawer, .workspace-business-dialog.el-drawer) {
+  box-shadow: var(--workspace-business-popup-shadow);
+}
+
+:is(.app-main, .workspace-business-dialog) :is(.el-dialog__header, .el-drawer__header),
+html:has(.layout-wrapper) .el-message-box__header {
+  background-image: var(--workspace-business-band);
+  border-bottom: 1px solid var(--workspace-business-edge);
+}
+
+:is(.app-main, .workspace-business-dialog) :is(.el-dialog__footer, .el-drawer__footer),
+html:has(.layout-wrapper) .el-message-box__btns {
+  background-color: var(--workspace-business-footer);
+  border-top: 1px solid var(--workspace-business-edge);
+}
+
+:is(.app-main, .workspace-business-dialog) :is(.el-dialog__title, .el-drawer__title) {
+  font-weight: 650;
+  color: var(--workspace-ink);
+}
+
+html:has(.layout-wrapper) .el-message-box {
+  --el-messagebox-padding-primary: 0px;
+  --el-messagebox-border-radius: var(--workspace-dialog-radius);
+  --el-messagebox-box-shadow: var(--workspace-business-popup-shadow);
+
+  border: 1px solid var(--workspace-business-edge);
+
+  > .el-message-box__header {
+    padding: 12px 44px 12px 16px;
+  }
+
+  > .el-message-box__content {
+    padding: 16px;
+  }
+
+  > .el-message-box__btns {
+    padding: 12px 16px;
+  }
+}
+
+.workspace-business-vxe-modal {
+  --vxe-border-radius: var(--workspace-dialog-radius);
+  --vxe-modal-border-color: var(--workspace-business-edge);
+  --vxe-modal-body-background-color: var(--workspace-surface);
+
+  .vxe-modal--header {
+    background-image: var(--workspace-business-band);
+  }
+
+  .vxe-modal--footer {
+    background-color: var(--workspace-business-footer);
+  }
+}

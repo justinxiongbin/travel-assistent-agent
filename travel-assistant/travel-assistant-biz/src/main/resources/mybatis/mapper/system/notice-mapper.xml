@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.system.NoticeDAO">
+
+	<sql id="queryWhereSql">
+		<if test="id != null">
+			and id = #{id}
+		</if>
+		<if test="title != null and title != ''">
+			and title like concat('%', #{title},'%')
+		</if>
+		<if test="content != null and content != ''">
+			and content = #{content}
+		</if>
+		<if test="type != null">
+			and type = #{type}
+		</if>
+		<if test="level != null and level != ''">
+			and level = #{level}
+		</if>
+		<if test="targetType != null">
+			and target_type = #{targetType}
+		</if>
+<!--		<if test="targetUserIds != null and targetUserIds != ''">-->
+<!--			and target_user_ids = #{targetUserIds}-->
+<!--		</if>-->
+		<if test="publisherId != null">
+			and publisher_id = #{publisherId}
+		</if>
+		<if test="publishStatus != null">
+			and publish_status = #{publishStatus}
+		</if>
+		<if test="publishTime != null">
+			and publish_time = #{publishTime}
+		</if>
+		<if test="revokeTime != null">
+			and revoke_time = #{revokeTime}
+		</if>
+		<if test="isDelete != null">
+			and is_delete = #{isDelete}
+		</if>
+		<if test="idList != null and idList.size() > 0">
+             and id in
+             <foreach collection="idList" open="(" close=")"
+                    separator="," item="item">
+               #{item}
+             </foreach>
+        </if>
+	</sql>
+
+	<sql id="queryOrderBySql">
+		<if test="orderByFields != null">
+			order by ${orderByFields}
+		</if>
+	</sql>
+
+	<select id="queryList" parameterType="NoticeQuery" resultType="NoticeDO">
+		select * from sys_notice
+		<where>
+			<include refid="queryWhereSql" />
+		</where>
+		<include refid="queryOrderBySql"></include>
+	</select>
+
+	<select id="queryCount" parameterType="NoticeQuery" resultType="java.lang.Integer">
+		select count(*) from sys_notice
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+	</select>
+
+	<select id="queryForPage" parameterType="NoticeQuery" resultType="NoticeDO">
+		select * from sys_notice
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+		<include refid="queryOrderBySql"></include>
+		limit #{startRow}, #{pageSize}
+	</select>
+    
+    <insert id="insert" parameterType="NoticeDO" keyProperty="id">
+    	insert into sys_notice(title, content, type, level, target_type, target_user_ids, publisher_id, publish_status, publish_time, revoke_time, create_by, create_at, update_by, update_at, is_delete)
+    	values(#{title}, #{content}, #{type}, #{level}, #{targetType}, #{targetUserIds}, #{publisherId}, 0, #{publishTime}, #{revokeTime}, #{createBy}, now(), #{createBy}, now(), 0)
+	</insert>
+    
+    <update id="updateById" parameterType="NoticeDO">
+        update sys_notice
+        <set>
+			<if test="title != null and title != ''">
+				title = #{title},
+			</if>
+			<if test="content != null and content != ''">
+				content = #{content},
+			</if>
+			<if test="type != null">
+				type = #{type},
+			</if>
+			<if test="level != null and level != ''">
+				level = #{level},
+			</if>
+			<if test="targetType != null">
+				target_type = #{targetType},
+			</if>
+			<if test="targetUserIds != null and targetUserIds != ''">
+				target_user_ids = #{targetUserIds},
+			</if>
+			<if test="publisherId != null">
+				publisher_id = #{publisherId},
+			</if>
+			<if test="publishStatus != null">
+				publish_status = #{publishStatus},
+				<if test="publishStatus == 1">
+					publish_time = now(),
+				</if>
+				<if test="publishStatus == -1">
+					revoke_time = now(),
+				</if>
+			</if>
+			<if test="updateBy != null">
+				update_by = #{updateBy},
+			</if>
+			<if test="isDelete != null">
+				is_delete = #{isDelete},
+			</if>
+			update_at = now()
+        </set>
+        where id = #{id}
+    </update>
+    
+    <delete id="deleteById" parameterType="java.lang.Long">
+         delete from sys_notice where id = #{id}
+    </delete>
+
+	<delete id="deleteByCondition" parameterType="NoticeQuery">
+		delete from sys_notice where
+		<if test="idList != null and idList.size() > 0">
+			id in
+			<foreach collection="idList" open="(" close=")"
+					 separator="," item="item">
+				#{item}
+			</foreach>
+		</if>
+	</delete>
+</mapper>

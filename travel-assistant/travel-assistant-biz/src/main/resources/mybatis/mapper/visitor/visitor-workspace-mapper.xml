@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.visitor.VisitorWorkspaceDAO">
+    <!-- 公开 ID 为空的业务存量不一定有兼容的快照，不直接反序列化。 -->
+    <select id="listTrips" resultType="string">
+        SELECT trip_constraints FROM travel_trip
+        WHERE user_id = #{userId} AND is_delete = 0 AND public_id IS NOT NULL
+        ORDER BY id DESC
+    </select>
+    <select id="listPreferences" resultType="string">
+        SELECT content FROM travel_preference
+        WHERE user_id = #{userId} AND is_delete = 0 ORDER BY id
+    </select>
+    <select id="listTurns" resultType="com.yq.travel.entity.domain.visitor.VisitorTurnDO">
+        SELECT c.public_id AS publicId, m.result_json AS resultJson
+        FROM travel_conversation c JOIN travel_message m ON m.conversation_id = c.id
+        WHERE c.user_id = #{userId} AND c.is_delete = 0 AND c.public_id IS NOT NULL
+          AND m.speaker = 2 AND m.message_state = 1
+        ORDER BY m.id
+    </select>
+    <select id="listConversations" resultType="string">
+        SELECT context_json FROM travel_conversation
+        WHERE user_id = #{userId} AND is_delete = 0 AND public_id IS NOT NULL
+        ORDER BY update_at DESC, id DESC
+    </select>
+
+    <update id="advanceVersion">
+        UPDATE travel_user
+        SET workspace_version = workspace_version + 1, active_chat = #{activeChat},
+            memory_enabled = #{enabled}, update_by = id, update_actor_type = 1
+        WHERE id = #{userId} AND workspace_version = #{version} AND status = 0 AND is_delete = 0
+    </update>
+    <update id="retirePreferences">
+        UPDATE travel_preference SET is_delete = 1, update_by = #{userId}
+        WHERE user_id = #{userId} AND is_delete = 0
+    </update>
+    <insert id="addPreferences">
+        INSERT INTO travel_preference (user_id, category, preference_key, content, create_by, update_by)
+        VALUES
+        <foreach collection="values" item="text" index="idx" separator=",">
+            (#{userId}, '出行偏好', CONCAT('manual:', #{idx}), #{text}, #{userId}, #{userId})
+        </foreach>
+    </insert>
+
+    <select id="findTrip" resultType="java.lang.Long">
+        SELECT id FROM travel_trip
+        WHERE user_id = #{userId} AND public_id = #{publicId} AND is_delete = 0
+    </select>
+    <insert id="insertTrip">
+        INSERT INTO travel_trip
+            (user_id, public_id, name, destination_name, start_date, end_date,
+             traveler_count, day_count, budget_amount, budget_basis, trip_constraints, revision, create_by, update_by)
+        VALUES
+            (#{userId}, #{trip.publicId}, #{trip.name}, #{trip.destination},
+             #{trip.startDate}, #{trip.endDate}, #{trip.travelers}, #{trip.dayCount},
+             #{trip.budgetAmount}, #{trip.budgetBasis}, #{trip.constraints}, #{trip.revision}, #{userId}, #{userId})
+    </insert>
+    <update id="updateTrip">
+        UPDATE travel_trip
+        SET name = #{trip.name}, start_date = #{trip.startDate}, end_date = #{trip.endDate},
+            traveler_count = #{trip.travelers}, day_count = #{trip.dayCount},
+            budget_amount = #{trip.budgetAmount}, budget_basis = #{trip.budgetBasis},
+            trip_constraints = #{trip.constraints}, revision = #{trip.revision}, update_by = #{userId}
+        WHERE user_id = #{userId} AND public_id = #{trip.publicId} AND revision = #{revision} AND is_delete = 0
+    </update>
+    <update id="deleteTrip">
+        UPDATE travel_trip SET is_delete = 1, revision = revision + 1, update_by = #{userId}
+        WHERE user_id = #{userId} AND public_id = #{publicId} AND is_delete = 0
+    </update>
+    <!-- 内部行程 ID 只由 findTrip 校验归属后传入。 -->
+    <delete id="removeCharges">
+        DELETE FROM travel_trip_cost WHERE trip_id = #{tripId}
+    </delete>
+    <insert id="addCharges">
+        INSERT INTO travel_trip_cost
+            (trip_id, category, item_name, cost_basis, unit_price, billing_unit,
+             quantity, period_count, create_by, update_by)
+        VALUES
+        <foreach collection="items" item="row" separator=",">
+            (#{tripId}, #{row.category}, #{row.item}, #{row.basis}, #{row.price}, #{row.unit},
+             #{row.quantity}, #{row.periods}, #{userId}, #{userId})
+        </foreach>
+    </insert>
+    <delete id="removeActivities">
+        DELETE FROM travel_trip_activity WHERE trip_id = #{tripId}
+    </delete>
+    <insert id="addActivities">
+        INSERT INTO travel_trip_activity
+            (trip_id, day_no, activity_date, time_slot, sort_no, start_time, end_time,
+             activity_name, reason, notes, create_by, update_by)
+        VALUES
+        <foreach collection="items" item="row" separator=",">
+            (#{tripId}, #{row.dayNo}, #{row.date}, #{row.slot}, #{row.sequence}, #{row.startTime},
+             #{row.endTime}, #{row.name}, #{row.reason}, #{row.address}, #{userId}, #{userId})
+        </foreach>
+    </insert>
+
+    <select id="findConversation" resultType="java.lang.Long">
+        SELECT id FROM travel_conversation
+        WHERE user_id = #{userId} AND public_id = #{publicId} AND is_delete = 0
+    </select>
+    <insert id="insertConversation">
+        INSERT INTO travel_conversation
+            (user_id, public_id, title, current_trip_id, context_json, create_by, update_by)
+        VALUES
+            (#{userId}, #{publicId}, #{title}, #{tripId}, #{context}, #{userId}, #{userId})
+    </insert>
+    <update id="updateConversation">
+        UPDATE travel_conversation
+        SET title = #{title}, current_trip_id = #{tripId}, context_json = #{context}, update_at = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId} AND public_id = #{publicId} AND is_delete = 0
+    </update>
+    <update id="deleteConversation">
+        UPDATE travel_conversation
+        SET is_delete = 1, current_trip_id = NULL, context_json = NULL, update_by = #{userId}
+        WHERE id = #{conversationId} AND user_id = #{userId} AND is_delete = 0
+    </update>
+
+    <update id="expireProposals">
+        UPDATE travel_message SET proposal_state = 3, proposal_json = NULL
+        WHERE conversation_id = #{conversationId} AND proposal_state = 0
+    </update>
+    <update id="resolveProposal">
+        UPDATE travel_message
+        SET proposal_state = #{state}, proposal_json = NULL, result_json = #{result}, content = #{content}
+        WHERE conversation_id = #{conversationId} AND proposal_state = 0
+    </update>
+    <insert id="insertQuestion" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO travel_message
+            (conversation_id, speaker, content, message_state, faq_result, trip_id, create_by, update_by)
+        VALUES
+            (#{conversationId}, 1, #{question}, 1, #{faqHit}, #{tripId}, #{userId}, #{userId})
+    </insert>
+    <insert id="insertReply">
+        INSERT INTO travel_message
+            (conversation_id, speaker, reply_to_id, content, message_state, trip_id, result_json,
+             base_revision, proposal_state, proposal_json, create_by, update_by)
+        VALUES
+            (#{parent.conversationId}, 2, #{parent.id}, #{content}, 1, #{parent.tripId}, #{result},
+             #{revision}, <choose><when test="proposal != null">0</when><otherwise>NULL</otherwise></choose>,
+             #{proposal}, #{parent.userId}, #{parent.userId})
+    </insert>
+</mapper>

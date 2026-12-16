@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.system.UserRoleDAO">
+
+	<sql id="queryWhereSql">
+		<if test="userId != null">
+			and user_id = #{userId}
+		</if>
+		<if test="roleId != null">
+			and role_id = #{roleId}
+		</if>
+		<if test="roleIdList != null and roleIdList.size() > 0">
+             and role_id in
+             <foreach collection="roleIdList" open="(" close=")"
+                    separator="," item="item">
+               #{item}
+             </foreach>
+        </if>
+		<if test="userIdList != null and userIdList.size() > 0">
+			and user_id in
+			<foreach collection="userIdList" open="(" close=")"
+					 separator="," item="item">
+				#{item}
+			</foreach>
+		</if>
+	</sql>
+
+	<sql id="queryOrderBySql">
+		<if test="orderByFields != null">
+			order by ${orderByFields}
+		</if>
+	</sql>
+
+	<select id="queryList" parameterType="UserRoleQuery" resultType="UserRoleDO">
+		select * from sys_user_role
+		<where>
+			<include refid="queryWhereSql" />
+		</where>
+		<include refid="queryOrderBySql"></include>
+	</select>
+
+	<select id="queryCount" parameterType="UserRoleQuery" resultType="java.lang.Integer">
+		select count(*) from sys_user_role
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+	</select>
+
+	<select id="queryForPage" parameterType="UserRoleQuery" resultType="UserRoleDO">
+		select * from sys_user_role
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+		<include refid="queryOrderBySql"></include>
+		limit #{startRow}, #{pageSize}
+	</select>
+    
+    <insert id="insert" parameterType="UserRoleDO" keyProperty="id">
+    	insert into sys_user_role(user_id, role_id)
+    	values(#{userId}, #{roleId})
+	</insert>
+
+	<insert id="insertBatch" parameterType="java.util.List">
+		insert into sys_user_role(user_id, role_id)
+		values
+		<foreach collection="list" item="item" separator=",">
+			(#{item.userId}, #{item.roleId})
+		</foreach>
+	</insert>
+    
+    <update id="updateById" parameterType="UserRoleDO">
+        update sys_user_role
+        <set>
+			<if test="userId != null">
+				user_id = #{userId},
+			</if>
+			<if test="roleId != null">
+				role_id = #{roleId},
+			</if>
+        </set>
+        where user_id = #{userId}
+    </update>
+    
+    <delete id="deleteById" parameterType="java.lang.Long">
+         delete from sys_user_role where user_id = #{userId}
+    </delete>
+
+	<delete id="deleteByCondition" parameterType="UserRoleQuery">
+		delete from sys_user_role where user_id = #{userId}
+		<if test="roleIdList != null and roleIdList.size() > 0">
+			and role_id in
+			<foreach collection="roleIdList" open="(" close=")"
+					 separator="," item="item">
+				#{item}
+			</foreach>
+		</if>
+	</delete>
+
+	<!-- 获取角色绑定的用户数 -->
+	<select id="countUsersByRoleId" resultType="java.lang.Integer">
+		SELECT
+			count(*)
+		FROM
+			sys_user_role t1
+				INNER JOIN sys_role t2 ON t1.role_id = t2.id AND t2.is_delete = 0
+				INNER JOIN sys_user t3 ON t1.user_id = t3.id
+				AND t3.is_delete = 0
+		WHERE
+			t1.role_id = #{roleId}
+	</select>
+</mapper>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.travel.TravelKnowledgeBaseDAO">
+
+    <sql id="columns">
+        k.id, k.district_id, k.name, k.status, k.create_by,
+        k.update_by, k.create_at, k.update_at, c.parent_id as province_id, p.name as province_name,
+        c.name as city_name
+    </sql>
+
+    <sql id="queryFromSql">
+        from travel_knowledge_base k
+        left join sys_district c on c.id = k.district_id and c.level = 2
+        left join sys_district p on p.id = c.parent_id and p.level = 1
+    </sql>
+
+    <sql id="queryWhereSql">
+        <if test="id != null">
+            and k.id = #{id}
+        </if>
+        <if test="idList != null and idList.size() > 0">
+            and k.id in
+            <foreach collection="idList" open="(" close=")"
+                     separator="," item="item">
+                #{item}
+            </foreach>
+        </if>
+        <if test="provinceId != null">
+            and c.parent_id = #{provinceId}
+        </if>
+        <if test="isDelete != null">
+            and k.is_delete = #{isDelete}
+        </if>
+        <if test="districtId != null">
+            and k.district_id = #{districtId}
+        </if>
+        <if test="name != null and name != ''">
+            and k.name = #{name}
+        </if>
+        <if test="status != null">
+            and k.status = #{status}
+        </if>
+    </sql>
+
+    <sql id="queryOrderBySql">
+        order by k.district_id, case k.name
+            when '景点攻略' then 1 when '美食攻略' then 2 when '住宿攻略' then 3
+            when '交通攻略' then 4 when '行程攻略' then 5 when '出行注意事项' then 6
+            else 7 end, k.id desc
+    </sql>
+
+    <select id="queryList" parameterType="TravelKnowledgeBaseQuery" resultType="TravelKnowledgeBaseDO">
+        select <include refid="columns" />
+        <include refid="queryFromSql" />
+        <where>
+            <include refid="queryWhereSql" />
+        </where>
+        <include refid="queryOrderBySql" />
+    </select>
+
+    <select id="queryCount" parameterType="TravelKnowledgeBaseQuery" resultType="java.lang.Integer">
+        select count(*)
+        <include refid="queryFromSql" />
+        <where>
+            <include refid="queryWhereSql" />
+        </where>
+    </select>
+
+    <select id="queryForPage" parameterType="TravelKnowledgeBaseQuery" resultType="TravelKnowledgeBaseDO">
+        select <include refid="columns" />,
+               coalesce(stats.total, 0) as document_count,
+               coalesce(stats.ready, 0) as ready_count,
+               coalesce(stats.processing, 0) as processing_count,
+               coalesce(stats.failed, 0) as failed_count
+        <include refid="queryFromSql" />
+        left join (
+            select knowledge_base_id, count(*) as total,
+                   sum(case when index_state = 4 then 1 else 0 end) as ready,
+                   sum(case when index_state between 0 and 3 then 1 else 0 end) as processing,
+                   sum(case when index_state = 5 then 1 else 0 end) as failed
+            from travel_document
+            where is_delete = 0
+            group by knowledge_base_id
+        ) stats on stats.knowledge_base_id = k.id
+        <where>
+            <include refid="queryWhereSql" />
+        </where>
+        <include refid="queryOrderBySql" />
+        limit #{startRow}, #{pageSize}
+    </select>
+
+    <select id="queryById" resultType="TravelKnowledgeBaseDO">
+        select <include refid="columns" />
+        <include refid="queryFromSql" />
+        where k.id = #{id} and k.is_delete = 0
+    </select>
+
+    <insert id="insert" parameterType="TravelKnowledgeBaseDO" keyProperty="id" useGeneratedKeys="true">
+        insert into `travel_knowledge_base`(`district_id`, `name`, `create_by`, `update_by`, `create_at`, `update_at`, `is_delete`)
+        values(#{districtId}, #{name}, #{createBy}, #{updateBy}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+    </insert>
+
+    <update id="updateById" parameterType="TravelKnowledgeBaseDO">
+        update `travel_knowledge_base`
+        <set>
+            <if test="districtId != null">
+                `district_id` = #{districtId},
+            </if>
+            <if test="name != null">
+                `name` = #{name},
+            </if>
+            `update_by` = #{updateBy},
+        </set>
+        where id = #{id}
+          and `is_delete` = 0
+    </update>
+
+    <update id="deleteByIds" parameterType="TravelKnowledgeBaseQuery">
+        update `travel_knowledge_base` set `is_delete` = 1, `update_by` = #{updateBy}
+        <where>
+            `is_delete` = 0 and
+            <choose>
+                <when test="idList != null and idList.size() > 0">
+                    id in
+                    <foreach collection="idList" open="(" close=")"
+                             separator="," item="item">
+                        #{item}
+                    </foreach>
+                </when>
+                <otherwise>
+                    1 = 0
+                </otherwise>
+            </choose>
+        </where>
+    </update>
+
+</mapper>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">旅游智能助手</string>
+    <style name="Theme.Travel" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F5F5F2</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">#087658</item>
+    </style>
+</resources>

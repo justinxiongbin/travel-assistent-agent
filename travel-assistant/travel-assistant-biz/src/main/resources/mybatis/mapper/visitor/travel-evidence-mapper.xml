@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.visitor.TravelEvidenceDAO">
+    <resultMap id="hit" type="com.yq.travel.dao.visitor.TravelEvidenceDAO$Hit">
+        <constructor>
+            <arg column="title" javaType="String"/>
+            <arg column="content" javaType="String"/>
+            <arg column="locator" javaType="String"/>
+            <arg column="source" javaType="String"/>
+        </constructor>
+    </resultMap>
+
+    <sql id="availableFaq">
+        SELECT f.question AS title, f.answer AS content, NULL AS locator, NULL AS source
+        FROM travel_faq f
+        WHERE f.is_delete = 0 AND f.status = 0 AND f.index_state = 2
+    </sql>
+
+    <select id="findExactFaq" resultMap="hit">
+        <include refid="availableFaq"/>
+          AND (f.question = #{question} OR EXISTS (
+                SELECT 1 FROM travel_faq_variant v WHERE v.faq_id = f.id AND v.question = #{question}
+          ))
+        ORDER BY f.id
+        LIMIT 1
+    </select>
+
+    <select id="findIndexedFaq" resultMap="hit">
+        <include refid="availableFaq"/>
+          AND f.id = #{id} AND f.index_revision = #{revision}
+        <if test="variantId != 0">
+          AND EXISTS (SELECT 1 FROM travel_faq_variant v WHERE v.id = #{variantId} AND v.faq_id = f.id)
+        </if>
+    </select>
+
+    <select id="findChunk" resultMap="hit">
+        SELECT d.file_name AS title, c.content, c.source_locator AS locator, d.source
+        FROM travel_document_chunk c
+        JOIN travel_document d ON d.id = c.document_id AND d.index_revision = c.index_revision
+        JOIN travel_knowledge_base k ON k.id = d.knowledge_base_id
+        JOIN sys_district s ON s.id = k.district_id AND s.level = 2
+        WHERE d.status = 0 AND d.is_delete = 0 AND d.index_state = 4
+          AND k.status = 0 AND k.is_delete = 0
+          AND s.short_name = #{city} AND c.id = #{chunkId}
+          AND c.document_id = #{documentId} AND c.index_revision = #{revision}
+    </select>
+</mapper>

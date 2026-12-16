@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.system.UserDAO">
+
+	<sql id="queryWhereSql">
+		<if test="id != null">
+			and id = #{id}
+		</if>
+		<if test="keywords !=null and keywords!=''">
+			AND (
+			username LIKE concat('%',#{keywords},'%')
+			OR
+			nickname LIKE concat('%',#{keywords},'%')
+			OR
+			mobile LIKE concat('%',#{keywords},'%')
+			)
+		</if>
+		<if test="username != null and username != ''">
+			and username = #{username}
+		</if>
+		<if test="nickname != null and nickname != ''">
+			and nickname = #{nickname}
+		</if>
+		<if test="gender != null">
+			and gender = #{gender}
+		</if>
+		<if test="password != null and password != ''">
+			and password = #{password}
+		</if>
+		<if test="deptId != null">
+			and dept_id in (select id from sys_dept where concat(',',concat(tree_path,',',id),',') like concat('%,',#{deptId},',%'))
+		</if>
+		<if test="avatar != null and avatar != ''">
+			and avatar = #{avatar}
+		</if>
+		<if test="mobile != null and mobile != ''">
+			and mobile = #{mobile}
+		</if>
+		<if test="status != null">
+			and status = #{status}
+		</if>
+		<if test="email != null and email != ''">
+			and email = #{email}
+		</if>
+		<if test="isDelete != null">
+			and is_delete = #{isDelete}
+		</if>
+		<if test="roleCode != null and roleCode != ''">
+			and id in (select sur.user_id from sys_user_role sur inner join sys_role r on sur.role_id = r.id where r.code = #{roleCode})
+		</if>
+		<if test="openid != null and openid != ''">
+			and openid = #{openid}
+		</if>
+		<if test="idList != null and idList.size() > 0">
+             and id in
+             <foreach collection="idList" open="(" close=")"
+                    separator="," item="item">
+               #{item}
+             </foreach>
+        </if>
+		<if test="startDate != null">
+			AND create_at &gt;= #{startDate}
+		</if>
+		<if test="endDate != null">
+			AND create_at &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+		</if>
+	</sql>
+
+	<sql id="queryOrderBySql">
+		<if test="orderByFields != null">
+			order by ${orderByFields}
+		</if>
+	</sql>
+
+	<select id="queryList" parameterType="UserQuery" resultType="UserDO">
+		select * from sys_user
+		<where>
+			<include refid="queryWhereSql" />
+		</where>
+		<include refid="queryOrderBySql"></include>
+	</select>
+
+	<select id="queryCount" parameterType="UserQuery" resultType="java.lang.Integer">
+		select count(*) from sys_user
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+	</select>
+
+	<select id="queryForPage" parameterType="UserQuery" resultType="UserDO">
+		select * from sys_user
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+		<include refid="queryOrderBySql"></include>
+		limit #{startRow}, #{pageSize}
+	</select>
+    
+    <insert id="insert" parameterType="UserDO" keyProperty="id" useGeneratedKeys="true">
+    	insert into sys_user(username, nickname, gender, password, dept_id, avatar, mobile, status, email, create_at, create_by, update_at, update_by, is_delete, openid, wework_url)
+    	values(#{username}, #{nickname}, #{gender}, #{password}, #{deptId}, #{avatar}, #{mobile}, #{status}, #{email}, now(), #{createBy}, now(), #{createBy}, 0, #{openid}, #{weworkUrl})
+	</insert>
+    
+    <update id="updateById" parameterType="UserDO">
+        update sys_user
+        <set>
+			<if test="username != null and username != ''">
+				username = #{username},
+			</if>
+			<if test="nickname != null and nickname != ''">
+				nickname = #{nickname},
+			</if>
+			<if test="gender != null">
+				gender = #{gender},
+			</if>
+			<if test="password != null and password != ''">
+				password = #{password},
+			</if>
+			<if test="deptId != null">
+				dept_id = #{deptId},
+			</if>
+			<if test="avatar != null and avatar != ''">
+				avatar = #{avatar},
+			</if>
+			<if test="mobile != null and mobile != ''">
+				mobile = #{mobile},
+			</if>
+			<if test="status != null">
+				status = #{status},
+			</if>
+			<if test="email != null and email != ''">
+				email = #{email},
+			</if>
+			<if test="updateBy != null">
+				update_by = #{updateBy},
+			</if>
+			<if test="openid != null and openid != ''">
+				openid = #{openid},
+			</if>
+			<if test="weworkUrl != null and weworkUrl != ''">
+				wework_url = #{weworkUrl},
+			</if>
+			<if test="isDelete != null">
+				is_delete = #{isDelete},
+			</if>
+			update_at = now()
+        </set>
+        where id = #{id}
+    </update>
+    
+    <delete id="deleteById" parameterType="java.lang.Long">
+         delete from sys_user where id = #{id}
+    </delete>
+
+	<update id="deleteByIds">
+		delete from sys_user where id IN
+		<foreach collection="ids" item="id" separator="," open="(" close=")">
+			#{id}
+		</foreach>
+	</update>
+
+
+
+	<!-- 用户认证信息映射 -->
+	<resultMap id="AuthCredentialsMap" type="com.yq.travel.entity.domain.system.UserAuthInfoDO">
+		<id property="userId" column="userId" jdbcType="BIGINT"/>
+		<result property="username" column="username" jdbcType="VARCHAR"/>
+		<result property="password" column="password" jdbcType="VARCHAR"/>
+		<result property="status" column="status" jdbcType="BOOLEAN"/>
+		<result property="deptId" column="dept_id" jdbcType="BIGINT"/>
+		<collection property="roles" ofType="string" javaType="java.util.Set">
+			<result column="code" />
+		</collection>
+	</resultMap>
+
+	<!-- 根据用户名获取用户的认证信息 -->
+	<select id="getAuthInfoByUsername" resultMap="AuthCredentialsMap">
+		SELECT
+			t1.id userId,
+			t1.username,
+			t1.nickname,
+			t1.PASSWORD,
+			t1.STATUS,
+			t1.dept_id ,
+						t3.CODE
+		FROM
+			sys_user t1
+				LEFT JOIN sys_user_role t2 ON t2.user_id = t1.id
+				LEFT JOIN sys_role t3 ON t3.id = t2.role_id
+		WHERE
+			t1.username = #{username} AND t1.is_delete = 0
+	</select>
+
+	<!-- 根据微信openid获取用户的认证信息  -->
+	<select id="getAuthInfoByOpenId" resultMap="AuthCredentialsMap">
+		SELECT
+			t1.id userId,
+			t1.username,
+			t1.nickname,
+			t1.PASSWORD,
+			t1.STATUS,
+			t1.dept_id ,
+						t3.CODE
+		FROM
+			sys_user t1
+				LEFT JOIN sys_user_role t2 ON t2.user_id = t1.id
+				LEFT JOIN sys_role t3 ON t3.id = t2.role_id
+		WHERE
+			t1.openid = #{openid} AND t1.is_delete = 0
+	</select>
+
+	<!-- 根据手机号获取用户的认证信息 -->
+	<select id="getAuthInfoByMobile" resultMap="AuthCredentialsMap">
+		SELECT
+			t1.id userId,
+			t1.username,
+			t1.nickname,
+			t1.STATUS,
+			t1.dept_id ,
+						t3.CODE
+		FROM
+			sys_user t1
+				LEFT JOIN sys_user_role t2 ON t2.user_id = t1.id
+				LEFT JOIN sys_role t3 ON t3.id = t2.role_id
+		WHERE
+			t1.mobile = #{mobile} AND t1.is_delete = 0
+	</select>
+
+	<!-- 根据用户ID获取用户详情 -->
+	<select id="getUserProfile" parameterType="java.lang.Long" resultType="UserDO" >
+		SELECT
+			u.id,
+			u.username,
+			u.nickname,
+			u.mobile,
+			u.gender,
+			u.avatar,
+			u.STATUS,
+			u.email,
+			d.NAME AS deptName,
+			GROUP_CONCAT(r.NAME) AS roleNames,
+			u.total_commission,
+			u.withdrawn_commission,
+			u.pending_commission,
+			u.create_at
+		FROM
+			sys_user u
+				LEFT JOIN sys_dept d ON u.dept_id = d.id
+				LEFT JOIN sys_user_role sur ON u.id = sur.user_id
+				LEFT JOIN sys_role r ON sur.role_id = r.id
+		WHERE
+			u.id = #{userId} AND u.is_delete = 0
+	</select>
+</mapper>

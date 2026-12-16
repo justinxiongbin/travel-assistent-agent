@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.system.DeptDAO">
+
+<sql id="queryWhereSql">
+		<if test="id != null">
+			and id = #{id}
+		</if>
+		<if test="keywords!=null and keywords!=''">
+			and name like concat('%',#{keywords},'%')
+		</if>
+		<if test="name != null and name != ''">
+			and name = #{name}
+		</if>
+		<if test="code != null and code != ''">
+			and code = #{code}
+		</if>
+		<if test="parentId != null">
+			and parent_id = #{parentId}
+		</if>
+		<if test="treePath != null and treePath != ''">
+			and tree_path = #{treePath}
+		</if>
+		<if test="sort != null">
+			and sort = #{sort}
+		</if>
+		<if test="status != null">
+			and status = #{status}
+		</if>
+		<if test="isDelete != null">
+			and is_delete = #{isDelete}
+		</if>
+		<if test="idList != null and idList.size() > 0">
+             and id in
+             <foreach collection="idList" open="(" close=")"
+                    separator="," item="item">
+               #{item}
+             </foreach>
+        </if>
+	</sql>
+
+	<sql id="queryOrderBySql">
+		<if test="orderByFields != null">
+			order by ${orderByFields}
+		</if>
+	</sql>
+
+	<select id="queryList" parameterType="DeptQuery" resultType="DeptDO">
+		select * from sys_dept
+		<where>
+			<include refid="queryWhereSql" />
+		</where>
+		<include refid="queryOrderBySql"></include>
+	</select>
+
+	<select id="queryCount" parameterType="DeptQuery" resultType="java.lang.Integer">
+		select count(*) from sys_dept
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+	</select>
+
+	<select id="queryForPage" parameterType="DeptQuery" resultType="DeptDO">
+		select * from sys_dept
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+		<include refid="queryOrderBySql"></include>
+		limit #{startRow}, #{pageSize}
+	</select>
+    
+    <insert id="insert" parameterType="DeptDO" keyProperty="id">
+    	insert into sys_dept(name, code, parent_id, tree_path, sort, status, create_by, create_at, update_by, update_at, is_delete)
+    	values(#{name}, #{code}, #{parentId}, #{treePath}, #{sort}, #{status}, #{createBy}, now(), #{createBy}, now(), 0)
+	</insert>
+    
+    <update id="updateById" parameterType="DeptDO">
+        update sys_dept
+        <set>
+			<if test="name != null and name != ''">
+				name = #{name},
+			</if>
+			<if test="code != null and code != ''">
+				code = #{code},
+			</if>
+			<if test="parentId != null">
+				parent_id = #{parentId},
+			</if>
+			<if test="treePath != null and treePath != ''">
+				tree_path = #{treePath},
+			</if>
+			<if test="sort != null">
+				sort = #{sort},
+			</if>
+			<if test="status != null">
+				status = #{status},
+			</if>
+			<if test="updateBy != null">
+				update_by = #{updateBy},
+			</if>
+			<if test="isDelete != null">
+				is_delete = #{isDelete},
+			</if>
+			update_at = now()
+        </set>
+        where id = #{id}
+    </update>
+    
+    <!-- 逻辑删除部门及其所有子部门 -->
+    <update id="deleteById" parameterType="DeptDO">
+		update sys_dept
+		set is_delete = 1,
+		<if test="updateBy != null">
+			update_by = #{updateBy},
+		</if>
+		    update_at = now()
+		where id = #{id}
+		   or CONCAT(',', tree_path, ',') LIKE CONCAT('%,', #{id}, ',%')
+    </update>
+
+</mapper>

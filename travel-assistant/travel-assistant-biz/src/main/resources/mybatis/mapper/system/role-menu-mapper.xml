@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.system.RoleMenuDAO">
+
+<sql id="queryWhereSql">
+		<if test="roleId != null">
+			and role_id = #{roleId}
+		</if>
+		<if test="menuId != null">
+			and menu_id = #{menuId}
+		</if>
+		<if test="idList != null and idList.size() > 0">
+             and id in
+             <foreach collection="idList" open="(" close=")"
+                    separator="," item="item">
+               #{item}
+             </foreach>
+        </if>
+	</sql>
+
+	<sql id="queryOrderBySql">
+		<if test="orderByFields != null">
+			order by ${orderByFields}
+		</if>
+	</sql>
+
+	<select id="queryList" parameterType="RoleMenuQuery" resultType="RoleMenuDO">
+		select * from sys_role_menu
+		<where>
+			<include refid="queryWhereSql" />
+		</where>
+		<include refid="queryOrderBySql"></include>
+	</select>
+
+	<select id="queryCount" parameterType="RoleMenuQuery" resultType="java.lang.Integer">
+		select count(*) from sys_role_menu
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+	</select>
+
+	<select id="queryForPage" parameterType="RoleMenuQuery" resultType="RoleMenuDO">
+		select * from sys_role_menu
+		<where>
+			<include refid="queryWhereSql"></include>
+		</where>
+		<include refid="queryOrderBySql"></include>
+		limit #{startRow}, #{pageSize}
+	</select>
+    
+    <insert id="insert" parameterType="RoleMenuDO" keyProperty="id">
+    	insert into sys_role_menu(role_id, menu_id)
+    	values(#{roleId}, #{menuId})
+	</insert>
+
+	<!-- 批量插入角色菜单关联 -->
+	<insert id="batchInsert" parameterType="java.util.List">
+		insert into sys_role_menu(role_id, menu_id)
+		values
+		<foreach collection="list" item="item" separator=",">
+			(#{item.roleId}, #{item.menuId})
+		</foreach>
+	</insert>
+    
+    <update id="updateById" parameterType="RoleMenuDO">
+        update sys_role_menu
+        <set>
+			<if test="roleId != null">
+				role_id = #{roleId},
+			</if>
+			<if test="menuId != null">
+				menu_id = #{menuId},
+			</if>
+        </set>
+        where role_id = #{roleId}
+    </update>
+    
+    <delete id="deleteByRoleId" parameterType="java.lang.Long">
+         delete from sys_role_menu where role_id = #{roleId}
+    </delete>
+
+    <select id="listRoleCodesByMenuIds" resultType="java.lang.String">
+        select distinct r.code
+        from sys_role_menu rm
+        inner join sys_role r on r.id = rm.role_id
+        where rm.menu_id in <include refid="com.yq.travel.dao.system.MenuDAO.menuIdList"/>
+    </select>
+
+    <delete id="deleteByMenuIds">
+        delete from sys_role_menu
+        where menu_id in <include refid="com.yq.travel.dao.system.MenuDAO.menuIdList"/>
+    </delete>
+
+	<!-- 获取角色拥有的菜单ID集合 -->
+	<select id="listMenuIdsByRoleId" resultType="java.lang.Long">
+		SELECT
+			rm.menu_id
+		FROM
+			sys_role_menu rm
+				INNER JOIN sys_menu m ON rm.menu_id = m.id
+		WHERE
+			rm.role_id = #{roleId}
+	</select>
+
+	<!-- 权限和拥有权限的角色的映射 -->
+	<resultMap id="PremRolesMap" type="RolePermsDO">
+		<result property="roleCode" column="role_code"/>
+		<collection property="perms" ofType="string" javaType="java.util.Set">
+			<result column="perm"/>
+		</collection>
+	</resultMap>
+
+	<!-- 获取权限和拥有权限的角色列表 -->
+	<select id="getRolePermsList" resultMap="PremRolesMap">
+		SELECT
+		t2.`code` role_code,
+		t3.perm
+		FROM
+		`sys_role_menu` t1
+		INNER JOIN sys_role t2 ON t1.role_id = t2.id AND t2.is_delete = 0 AND t2.`status` = 0
+		INNER JOIN sys_menu t3 ON t1.menu_id = t3.id
+		WHERE
+		t3.type = 'B'
+		<if test="roleCode!=null and roleCode.trim() !=''">
+			AND t2.`code` = #{roleCode}
+		</if>
+	</select>
+
+	<!-- 获取角色拥有的权限列表 -->
+	<select id="listRolePerms" resultType="java.lang.String">
+		SELECT
+		DISTINCT t2.perm
+		FROM
+		sys_role_menu t1
+		INNER JOIN sys_menu t2 ON t2.id = t1.menu_id
+		INNER JOIN sys_role t3 ON t3.id = t1.role_id
+		WHERE
+		t2.type = 'B'
+		AND t2.perm IS NOT NULL
+		AND t3.CODE IN
+		<foreach collection="roles" item="role" separator="," open="(" close=")">
+			#{role}
+		</foreach>
+	</select>
+
+</mapper>

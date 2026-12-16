@@ -1,0 +1,309 @@
+/* 统一工作台的色调、字形与圆角，不覆盖用户保存的主题选项。 */
+:root {
+  --workspace-font:
+    "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --workspace-canvas: #f4f6fa;
+  --workspace-surface: #fff;
+  --workspace-subtle: #f7f9fc;
+  --workspace-line: #e4e9f2;
+  --workspace-soft-line: #edf0f5;
+  --workspace-ink: #192436;
+  --workspace-text: #334966;
+  --workspace-muted: #5f6f83;
+  --workspace-tint: #eaf2ff;
+  --workspace-accent-ink: #204bad;
+  --workspace-control-line: #d7e3f2;
+  --workspace-selection-line: #dfe8fd;
+  --workspace-table-head: #f7f8fb;
+  --workspace-table-heading: #4b5d74;
+  --workspace-table-hover: #f8fbff;
+  --workspace-avatar-bg: #e2f4fc;
+  --workspace-avatar-ink: #2a617d;
+  --workspace-danger-fill: #fff6f7;
+  --workspace-danger-line: #efccd1;
+  --workspace-danger-ink: #a33342;
+  --workspace-status-on: #e7f6ed;
+  --workspace-status-on-ink: #176241;
+  --workspace-status-off: #eff2f6;
+  --workspace-status-off-ink: #5b6679;
+  --workspace-feature-start: #eff6ff;
+  --workspace-feature-end: #d9eaff;
+  --workspace-feature-glow: #fff;
+  --workspace-radius: 12px;
+  --workspace-hero-radius: 14px;
+  --workspace-inset-radius: 8px;
+  --workspace-dialog-radius: 14px;
+  --workspace-field-radius: 8px;
+  --workspace-panel-shadow: 0 2px 7px rgb(36 57 102 / 4.5%);
+}
+
+html.dark {
+  --workspace-canvas: #101928;
+  --workspace-surface: #172235;
+  --workspace-subtle: #1c293d;
+  --workspace-line: #2c3c53;
+  --workspace-soft-line: #26364a;
+  --workspace-ink: #edf3fd;
+  --workspace-text: #c7d5e8;
+  --workspace-muted: #a2b4ca;
+  --workspace-tint: #203851;
+  --workspace-accent-ink: color-mix(in srgb, var(--el-color-primary) 48%, #f2f7ff);
+  --workspace-control-line: #35465e;
+  --workspace-selection-line: #345178;
+  --workspace-table-head: #1c293d;
+  --workspace-table-heading: #bdcce1;
+  --workspace-table-hover: #1e3047;
+  --workspace-avatar-bg: #213f57;
+  --workspace-avatar-ink: #b9e5fb;
+  --workspace-danger-fill: #37212e;
+  --workspace-danger-line: #76434b;
+  --workspace-danger-ink: #f4a8b3;
+  --workspace-status-on: #173b34;
+  --workspace-status-on-ink: #a9e6ce;
+  --workspace-status-off: #26364b;
+  --workspace-status-off-ink: #c2d0e0;
+  --workspace-feature-start: #172940;
+  --workspace-feature-end: #1d3655;
+  --workspace-feature-glow: #304c71;
+  --workspace-panel-shadow: none;
+}
+
+body {
+  font-family: var(--workspace-font);
+}
+
+/* 仅登录后的工作台生效；根节点上的颜色也覆盖挂载到 body 的弹层。 */
+html.dark:has(.layout-wrapper) {
+  --workspace-canvas: #101318;
+  --workspace-frame: #15191f;
+  --workspace-surface: #1a1f26;
+  --workspace-subtle: #222933;
+  --workspace-line: #2a323d;
+  --workspace-soft-line: var(--workspace-line);
+  --workspace-ink: #e7ebf2;
+  --workspace-text: #bec7d4;
+  --workspace-muted: #a6b0bf;
+  --workspace-control-line: #4a5667;
+  --workspace-selection-line: #35465d;
+  --workspace-table-head: var(--workspace-subtle);
+  --workspace-table-heading: var(--workspace-muted);
+  --workspace-table-hover: var(--workspace-subtle);
+  --workspace-avatar-bg: #263543;
+  --workspace-avatar-ink: #c6d8ed;
+  --workspace-danger-fill: #34262c;
+  --workspace-danger-line: #594049;
+  --workspace-danger-ink: #e58b91;
+  --workspace-status-on: #24352f;
+  --workspace-status-on-ink: #a3cdb5;
+  --workspace-status-off: #272f3a;
+  --workspace-status-off-ink: var(--workspace-muted);
+  --workspace-feature-start: #202833;
+  --workspace-feature-end: #27364b;
+  --workspace-feature-glow: #39475d;
+
+  /* 把用户保存的强调色混入雾蓝，深浅模式共用偏好但各自控制饱和度。 */
+  --workspace-primary-fill: color-mix(in srgb, #465087 80%, var(--el-color-primary));
+  --workspace-primary-hover: color-mix(in srgb, var(--workspace-primary-fill) 76%, #516595);
+  --workspace-accent-ink: color-mix(in srgb, #b3c0eb 84%, var(--el-color-primary));
+  --workspace-tint: color-mix(in srgb, #273144 95%, var(--el-color-primary));
+  --menu-background: var(--workspace-frame);
+
+  --el-bg-color-page: var(--workspace-canvas);
+  --el-bg-color: var(--workspace-surface);
+  --el-bg-color-overlay: var(--workspace-subtle);
+  --el-fill-color-blank: var(--workspace-frame);
+  --el-fill-color-extra-light: var(--workspace-surface);
+  --el-fill-color-lighter: var(--workspace-frame);
+  --el-fill-color-light: var(--workspace-subtle);
+  --el-fill-color: #29313c;
+  --el-fill-color-dark: #303946;
+  --el-fill-color-darker: #3a4553;
+  --el-text-color-primary: var(--workspace-ink);
+  --el-text-color-regular: var(--workspace-text);
+  --el-text-color-secondary: var(--workspace-muted);
+  --el-text-color-placeholder: #8c97a7;
+  --el-text-color-disabled: #788495;
+  --el-border-color: var(--workspace-control-line);
+  --el-border-color-light: var(--workspace-line);
+  --el-border-color-lighter: var(--workspace-line);
+  --el-border-color-extra-light: var(--workspace-line);
+
+  body {
+    --el-color-primary: var(--workspace-primary-fill);
+    --el-color-primary-light-3: var(--workspace-accent-ink);
+    --el-color-primary-light-5: color-mix(
+      in srgb,
+      var(--workspace-primary-fill) 52%,
+      var(--workspace-surface)
+    );
+    --el-color-primary-light-7: var(--workspace-selection-line);
+    --el-color-primary-light-8: var(--workspace-tint);
+    --el-color-primary-light-9: var(--workspace-tint);
+    --el-color-primary-dark-2: color-mix(
+      in srgb,
+      var(--workspace-primary-fill) 80%,
+      var(--workspace-frame)
+    );
+  }
+
+  :is(.workspace-topbar, .tags-container) {
+    background-color: var(--workspace-frame);
+  }
+
+  .el-card {
+    --el-card-bg-color: var(--workspace-surface);
+  }
+
+  .el-drawer {
+    --el-drawer-bg-color: var(--workspace-surface);
+  }
+
+  :where(.el-input, .el-textarea, .el-date-editor) {
+    --el-input-focus-border-color: var(--workspace-accent-ink);
+  }
+
+  .el-select {
+    --el-select-input-focus-border-color: var(--workspace-accent-ink);
+  }
+
+  :where(.el-button--primary:not(.is-plain, .is-link, .is-text)) {
+    --el-button-text-color: #f7faff;
+    --el-button-hover-bg-color: var(--workspace-primary-hover);
+    --el-button-hover-border-color: var(--workspace-primary-hover);
+  }
+
+  .layout .app-main .table-section__toolbar .el-button--primary {
+    box-shadow: none;
+  }
+
+  .table-section__toolbar .el-button--danger.is-disabled {
+    --el-button-disabled-bg-color: var(--workspace-subtle);
+    --el-button-disabled-border-color: var(--workspace-line);
+    --el-button-disabled-text-color: var(--el-text-color-disabled);
+  }
+
+  .table-section__content {
+    .el-button--primary.is-link {
+      --el-button-text-color: var(--workspace-text);
+      --el-button-hover-text-color: var(--workspace-accent-ink);
+      --el-button-active-color: var(--workspace-accent-ink);
+    }
+
+    .el-button--danger.is-link {
+      --el-button-text-color: var(--workspace-danger-ink);
+      --el-button-hover-text-color: #f6acb2;
+      --el-button-active-color: #f6acb2;
+    }
+  }
+
+  .workspace-user-gender .el-tag {
+    --el-tag-bg-color: var(--workspace-subtle);
+    --el-tag-border-color: var(--workspace-line);
+    --el-tag-text-color: var(--workspace-text);
+  }
+
+  .el-pagination.is-background .el-pager li.is-active {
+    color: var(--workspace-accent-ink);
+    background-color: var(--workspace-tint);
+  }
+
+  :is(.el-button, .layout a):focus-visible {
+    outline-color: var(--workspace-accent-ink);
+  }
+}
+
+/* 左侧模式按原型统一明亮状态；不清除已保存的设置，也不改变其它布局。 */
+.workspace-shell {
+  --workspace-rail-bg: #fcfdff;
+  --workspace-rail-ink: #3d4d64;
+  --workspace-rail-active-ink: #2052c2;
+  --workspace-rail-hover: #f0f4fa;
+  --workspace-rail-hover-ink: #244e9d;
+  --workspace-rail-active-bg: #eaf0ff;
+  --workspace-rail-divider: #e5eaf2;
+  --workspace-rail-arrow: #61748e;
+  --workspace-toggle-ink: #526177;
+  --menu-background: var(--workspace-rail-bg);
+  --menu-text: var(--workspace-rail-ink);
+  --menu-active-text: var(--workspace-rail-active-ink);
+  --menu-hover: var(--workspace-rail-hover);
+  --sidebar-logo-background: var(--workspace-rail-bg);
+  --sidebar-logo-text-color: var(--workspace-ink);
+}
+
+html.dark .workspace-shell {
+  --workspace-rail-bg: var(--workspace-frame, var(--workspace-surface));
+  --workspace-rail-ink: var(--workspace-text);
+  --workspace-rail-active-ink: var(--workspace-accent-ink);
+  --workspace-rail-hover: var(--workspace-subtle);
+  --workspace-rail-hover-ink: var(--workspace-accent-ink);
+  --workspace-rail-active-bg: var(--workspace-tint);
+  --workspace-rail-divider: var(--workspace-line);
+  --workspace-rail-arrow: var(--workspace-muted);
+  --workspace-toggle-ink: var(--workspace-muted);
+}
+
+.workspace-rail-popover .el-menu--popup {
+  --menu-background: #fcfdff;
+  --menu-text: #3d4d64;
+  --menu-hover: #f0f4fa;
+  --menu-active-text: #2052c2;
+  --workspace-popup-active: #eaf0ff;
+
+  padding: 5px;
+  border: 1px solid var(--workspace-line);
+  border-radius: var(--workspace-inset-radius);
+}
+
+html.dark .workspace-rail-popover .el-menu--popup {
+  --menu-background: var(--workspace-frame, var(--workspace-surface));
+  --menu-text: var(--workspace-text);
+  --menu-hover: var(--workspace-subtle);
+  --menu-active-text: var(--workspace-accent-ink);
+  --workspace-popup-active: var(--workspace-tint);
+}
+
+.workspace-rail-popover :is(.el-menu-item, .el-sub-menu__title) {
+  margin-block: 2px;
+  border-radius: 8px;
+}
+
+.workspace-rail-popover .el-menu--popup .el-menu-item.is-active {
+  background-color: var(--workspace-popup-active) !important;
+}
+
+.layout,
+.auth-view {
+  --el-border-radius-base: var(--workspace-field-radius);
+  color: var(--workspace-ink);
+}
+
+.workspace-account-menu.el-popper {
+  --el-popper-border-radius: var(--workspace-radius);
+
+  border-color: var(--workspace-line);
+  border-radius: var(--workspace-radius);
+
+  .el-dropdown-menu {
+    min-width: 136px;
+    padding: 5px;
+  }
+
+  .el-dropdown-menu__item {
+    min-height: 34px;
+    border-radius: 7px;
+  }
+}
+
+html.dark :is(.layout, .auth-view) .el-link--primary {
+  --el-link-text-color: var(--workspace-accent-ink);
+  --el-link-hover-text-color: var(--workspace-ink);
+}
+
+.el-button:focus-visible,
+.layout a:focus-visible,
+.auth-view a:focus-visible,
+.auth-view button:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}

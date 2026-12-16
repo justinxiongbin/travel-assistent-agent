@@ -1,0 +1,70 @@
+/* 根节点只声明字号，导航、登录页和设置面板不使用这套正文规则。 */
+:root {
+  --workspace-type-title: 28px;
+  --workspace-type-section: 16px;
+  --workspace-type-body: 14px;
+  --workspace-type-secondary: 13px;
+}
+
+:root[data-workspace-size="small"] {
+  --workspace-type-title: 26px;
+  --workspace-type-section: 15px;
+  --workspace-type-body: 13px;
+  --workspace-type-secondary: 12px;
+}
+
+:root[data-workspace-size="large"] {
+  --workspace-type-title: 30px;
+  --workspace-type-section: 17px;
+  --workspace-type-body: 15px;
+  --workspace-type-secondary: 14px;
+}
+
+/* 在大型档给筛选提示和清空图标留出空间，不加宽或加高控件。 */
+:root[data-workspace-size="large"] .app-main .filter-section .el-input--large > .el-input__wrapper {
+  padding-inline: 10px;
+}
+
+:is(.app-main, .workspace-business-dialog) {
+  font-size: var(--workspace-type-body);
+
+  :is(.el-input__inner, .el-range-input, .el-select__input, .el-textarea__inner, .el-button) {
+    font-family: inherit;
+  }
+
+  :is(
+    .el-input__inner,
+    .el-range-input,
+    .el-select__input,
+    .el-select__selected-item,
+    .el-textarea__inner,
+    .el-form-item__label,
+    .el-checkbox__label,
+    .el-radio__label,
+    .el-tree-node__label,
+    .el-pagination__total,
+    .el-pagination__jump,
+    .el-table,
+    .el-upload__text,
+    .el-button:not(.is-link, .is-text, .is-circle)
+  ) {
+    font-size: var(--workspace-type-body);
+  }
+
+  .el-table :is(.el-button.is-link, .el-button.is-text, .el-link),
+  .el-upload__tip {
+    font-size: var(--workspace-type-secondary);
+  }
+
+  .el-table .workspace-identity__name {
+    font-size: var(--workspace-type-body);
+  }
+
+  .el-upload__tip .el-link {
+    font-size: inherit;
+  }
+}
+
+.workspace-business-dialog :is(.el-dialog__title, .el-drawer__title) {
+  font-size: calc(var(--workspace-type-section) + 2px);
+}

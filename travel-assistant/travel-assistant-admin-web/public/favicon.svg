@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26">
+  <rect width="26" height="26" rx="7" fill="#0752eb"/>
+  <!-- Element Plus Icons: Grid -->
+  <svg xmlns="http://www.w3.org/2000/svg" x="3.5" y="3.5" width="19" height="19" viewBox="0 0 1024 1024"><path fill="#fff" d="M640 384v256H384V384zm64 0h192v256H704zm-64 512H384V704h256zm64 0V704h192v192zm-64-768v192H384V128zm64 0h192v192H704zM320 384v256H128V384zm0 512H128V704h192zm0-768v192H128V128z"></path></svg>
+</svg>

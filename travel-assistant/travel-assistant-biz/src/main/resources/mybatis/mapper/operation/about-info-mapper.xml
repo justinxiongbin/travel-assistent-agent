@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.travel.dao.operation.AboutInfoDAO">
+
+    <select id="queryList" parameterType="AboutInfoQuery" resultType="AboutInfoDO">
+        select * from about_info
+    </select>
+
+    <insert id="insert" parameterType="AboutInfoDO" keyProperty="id" useGeneratedKeys="true">
+        insert into about_info(content, create_by, update_by)
+        values(#{content}, #{createBy}, #{createBy})
+    </insert>
+
+    <update id="updateById" parameterType="AboutInfoDO">
+        update about_info
+        <set>
+            <if test="content != null">
+                content = #{content},
+            </if>
+            <if test="updateBy != null">
+                update_by = #{updateBy},
+            </if>
+            update_at = now()
+        </set>
+        where id = #{id}
+    </update>
+
+</mapper>

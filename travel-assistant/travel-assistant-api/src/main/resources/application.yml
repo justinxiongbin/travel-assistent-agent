@@ -1,0 +1,95 @@
+server:
+  port: ${TRAVEL_ASSISTANT_API_PORT:8001}
+  address: ${TRAVEL_ASSISTANT_API_ADDRESS:127.0.0.1}
+
+spring:
+  application:
+    name: travel-assistant-api
+  web:
+    error:
+      include-message: never
+  servlet:
+    multipart:
+      enabled: false
+    encoding:
+      charset: UTF-8
+      force: true
+  http:
+    converters:
+      preferred-json-mapper: jackson2
+  profiles:
+    default: dev
+  # 游客登录独立使用 MySQL，不能因引入 biz 启动后台 Redis 和权限预热。
+  autoconfigure:
+    exclude:
+      - org.redisson.spring.starter.RedissonAutoConfigurationV2
+      - org.redisson.spring.starter.RedissonAutoConfigurationV4
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${TRAVEL_ASSISTANT_DB_URL:jdbc:mysql://127.0.0.1:3306/travel_assistant?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai}
+    username: ${TRAVEL_ASSISTANT_DB_USERNAME}
+    password: ${TRAVEL_ASSISTANT_DB_PASSWORD}
+    initialSize: 1
+    minIdle: 1
+    maxActive: 8
+    maxWait: 10000
+    timeBetweenEvictionRunsMillis: 60000
+    minEvictableIdleTimeMillis: 300000
+    validationQuery: SELECT 1
+    testWhileIdle: true
+    testOnBorrow: false
+    testOnReturn: false
+    poolPreparedStatements: true
+    maxPoolPreparedStatementPerConnectionSize: 20
+    filters: stat,wall
+    connectionProperties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+  sql:
+    init:
+      mode: never
+      encoding: UTF-8
+  mvc:
+    problemdetails:
+      enabled: false
+
+# 上游的异常体和流式片段可能含用户原文，仅保留业务层脱敏后的日志。
+logging:
+  pattern:
+    level: '%5p [traceId=%X{traceId:--}]'
+  level:
+    io.agentscope.extensions.model.openai: "OFF"
+    io.agentscope.core.model.transport: "OFF"
+    io.agentscope.core.tool: "OFF"
+    # 第三方 MCP 的请求地址和响应可能含 Key 或一次性唤端链接，业务层单独记录阶段和耗时。
+    io.modelcontextprotocol: "OFF"
+    io.agentscope.core.ReActAgent: "OFF"
+    io.agentscope.harness.agent: "OFF"
+
+mybatis:
+  check-config-location: true
+  mapper-locations: classpath*:mybatis/mapper/visitor/*-mapper.xml
+  configuration:
+    cache-enabled: false
+    map-underscore-to-camel-case: true
+    default-statement-timeout: 30
+    jdbc-type-for-null: 'NULL'
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+---
+# 只有本地开发环境默认显示脱敏问题摘要，其他环境只记录问题长度。
+spring:
+  config:
+    activate:
+      on-profile: "dev & !prod"
+travel:
+  api:
+    log-question: ${TRAVEL_ASSISTANT_API_LOG_QUESTION:true}
+  agent:
+    model-log:
+      # 仅供本地调试；关闭问题日志也会关闭模型入参和回复明细。
+      details: ${TRAVEL_ASSISTANT_API_LOG_MODEL_DETAILS:true}
